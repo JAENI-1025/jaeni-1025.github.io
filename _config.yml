@@ -1,0 +1,5 @@
+# 디자인 포트폴리오 백업과 그 작업물은 저장소에만 두고 배포하지 않는다
+exclude:
+  - portfolio
+  - assets/img
+  - assets/video

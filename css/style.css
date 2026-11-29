@@ -245,29 +245,6 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 .ax__list .ax__upcoming:focus{opacity:.35}
 .ax__total{margin-top:14px;font-size:14.5px;color:#4c4c44}
 .ax__total strong{color:var(--ink);font-weight:700}
-
-/* 디자이너 시절 작업 — 백업해 둔 포트폴리오로 가는 카드 */
-.works{
-  display:grid;grid-template-columns:auto 1fr;align-items:center;gap:clamp(18px,3vw,32px);
-  max-width:860px;margin-top:clamp(40px,7vh,72px);
-  padding:clamp(18px,2.6vw,26px);border:1px solid var(--line);border-radius:var(--radius);
-  background:#fff;transition:border-color .35s,transform .35s cubic-bezier(.22,1,.36,1);
-}
-.works:hover{border-color:var(--accent);transform:translateY(-4px)}
-.works__thumbs{display:flex}
-.works__thumbs img{
-  width:78px;height:auto;aspect-ratio:1130/1600;object-fit:cover;border-radius:4px;
-  box-shadow:0 8px 20px rgba(20,20,15,.16);
-  transition:transform .45s cubic-bezier(.22,1,.36,1);
-}
-.works__thumbs img + img{margin-left:-22px}
-.works__thumbs img:nth-child(1){transform:rotate(-4deg)}
-.works__thumbs img:nth-child(3){transform:rotate(4deg)}
-.works:hover .works__thumbs img:nth-child(1){transform:rotate(-8deg) translateX(-6px)}
-.works:hover .works__thumbs img:nth-child(3){transform:rotate(8deg) translateX(6px)}
-.works__text{display:flex;flex-direction:column;gap:4px}
-.works__text strong{font-weight:700;font-size:clamp(15px,2vw,18px)}
-.works__text span{font-size:13px;color:var(--accent)}
 .timeline__tag{
   display:inline-block;margin-top:12px;padding:5px 14px;border-radius:999px;
   font-size:11.5px;letter-spacing:1px;
@@ -388,8 +365,6 @@ body.modal-open{overflow:hidden}
   .tools__cols{grid-template-columns:1fr}
   .br-desktop{display:none}
   .hero__hint{display:none}
-  .works{grid-template-columns:1fr}
-  .works__thumbs img{width:64px}
 }
 
 /* ═══════════ 모션 최소화 ═══════════ */
