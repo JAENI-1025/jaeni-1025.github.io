@@ -3,30 +3,39 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(pointer: fine)').matches;
 
-  /* ───── 커스텀 커서 ───── */
-  if (finePointer && !reduced) {
-    const dot = document.querySelector('.cursor-dot');
-    const ring = document.querySelector('.cursor-ring');
-    let mx = -100, my = -100, rx = -100, ry = -100;
+  /* ───── 커스텀 커서 ─────
+     점은 마우스 이벤트에서 바로 옮기고, 링만 한 박자 늦게 따라온다.
+     스크립트가 여기까지 와야 기본 커서를 숨기므로(has-cursor), 문제가 생겨도 커서가 사라지지 않는다 */
+  const dot = document.querySelector('.cursor-dot');
+  const ring = document.querySelector('.cursor-ring');
+  if (finePointer && dot && ring) {
+    let mx = 0, my = 0, rx = 0, ry = 0, started = false, cursorRaf = null;
 
-    let cursorRaf = null;
     function cursorLoop() {
       cursorRaf = null;
       rx += (mx - rx) * 0.16;
       ry += (my - ry) * 0.16;
-      dot.style.left = mx + 'px'; dot.style.top = my + 'px';
       ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
-      // 링이 따라잡을 때까지만 루프 유지
       if (Math.abs(mx - rx) > 0.3 || Math.abs(my - ry) > 0.3) {
         cursorRaf = requestAnimationFrame(cursorLoop);
       }
     }
     addEventListener('mousemove', e => {
       mx = e.clientX; my = e.clientY;
+      if (!started) {            // 첫 움직임에서 켠다 — 그 전에는 기본 커서가 보인다
+        started = true; rx = mx; ry = my;
+        document.body.classList.add('has-cursor');
+      }
+      dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+      if (reduced) { ring.style.left = mx + 'px'; ring.style.top = my + 'px'; return; }
       if (cursorRaf === null) cursorRaf = requestAnimationFrame(cursorLoop);
     });
+    // 탭을 떠났다 돌아오면 멈춰 있던 프레임 예약을 버리고 다시 시작한다
+    document.addEventListener('visibilitychange', () => {
+      if (cursorRaf !== null) { cancelAnimationFrame(cursorRaf); cursorRaf = null; }
+    });
 
-    document.querySelectorAll('a, button, [data-hover]').forEach(el => {
+    document.querySelectorAll('a, button, [data-hover], .note').forEach(el => {
       el.addEventListener('mouseenter', () => document.body.classList.add('is-hovering'));
       el.addEventListener('mouseleave', () => document.body.classList.remove('is-hovering'));
     });
@@ -136,6 +145,58 @@
   }, { threshold: 0.4 });
   const stats = document.querySelector('.stats');
   if (stats) statIO.observe(stats);
+
+  /* ───── 프로그램 목록: 눌러서 펼치기 (한 번에 하나) ───── */
+  const acc = document.getElementById('programAcc');
+  if (acc) {
+    const accItems = [...acc.querySelectorAll('.acc__item')];
+    accItems.forEach(item => {
+      const head = item.querySelector('.acc__head');
+      head.addEventListener('click', () => {
+        const open = !item.classList.contains('is-open');
+        accItems.forEach(it => {
+          it.classList.toggle('is-open', it === item && open);
+          it.querySelector('.acc__head').setAttribute('aria-expanded', it === item && open);
+        });
+      });
+    });
+  }
+
+  /* ───── 수업 방식 보드: 메모를 끌어 옮기기 (마우스 환경에서만) ───── */
+  const board = document.getElementById('board');
+  if (board && finePointer) {
+    board.classList.add('is-live');
+    let top = 1;
+    board.querySelectorAll('.note').forEach(note => {
+      let tx = 0, ty = 0;
+      note.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        const sx = e.clientX - tx, sy = e.clientY - ty;
+        note.classList.add('is-dragging');
+        note.style.zIndex = ++top;          // 마지막에 잡은 메모가 맨 위로
+        note.setPointerCapture(e.pointerId);
+        const b = board.getBoundingClientRect(), n = note.getBoundingClientRect();
+        // 보드 밖으로는 나가지 않게 한다
+        const minX = tx + (b.left - n.left), maxX = tx + (b.right - n.right);
+        const minY = ty + (b.top - n.top), maxY = ty + (b.bottom - n.bottom);
+        const onMove = ev => {
+          tx = Math.min(Math.max(ev.clientX - sx, minX), maxX);
+          ty = Math.min(Math.max(ev.clientY - sy, minY), maxY);
+          note.style.setProperty('--tx', tx + 'px');
+          note.style.setProperty('--ty', ty + 'px');
+        };
+        const onUp = () => {
+          note.classList.remove('is-dragging');
+          note.removeEventListener('pointermove', onMove);
+          note.removeEventListener('pointerup', onUp);
+          note.removeEventListener('pointercancel', onUp);
+        };
+        note.addEventListener('pointermove', onMove);
+        note.addEventListener('pointerup', onUp);
+        note.addEventListener('pointercancel', onUp);
+      });
+    });
+  }
 
   /* ───── 모달 ───── */
   const modal = document.getElementById('modal');
