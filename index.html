@@ -6,7 +6,7 @@
 <title>정재윤 — 기업 AX 교육 강사</title>
 <meta name="description" content="기업 AX 교육 강사 정재윤. 처음 접하는 사람의 눈높이에서 AI Agent와 업무 자동화를 가르칩니다. 수강생 만족도 4.76/5.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%232F45FF'/></svg>">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 
@@ -136,27 +136,57 @@
         </li>
       </ul>
     </div>
-    <!-- 수강생 설문 원문 — 천천히 흐르다가 마우스를 올리면 멈춘다 -->
+    <!-- 후기 구체 (Three.js) — 점 689개가 응답 689건. 불러오지 못하면 아래 후기 띠가 대신 보인다 -->
+    <div class="globe" id="reviewGlobe" hidden>
+      <div class="globe__stage" aria-label="수강생 설문 응답 689건을 점으로 나타낸 구체"></div>
+      <div class="globe__panel">
+        <div class="globe__filters" role="group" aria-label="항목별로 보기">
+          <button type="button" class="pill is-on" data-filter="all" aria-pressed="true" data-hover>전체 689</button>
+          <button type="button" class="pill" data-filter="delivery" aria-pressed="false" data-hover>전달력 161</button>
+          <button type="button" class="pill" data-filter="practice" aria-pressed="false" data-hover>실습 169</button>
+          <button type="button" class="pill" data-filter="work" aria-pressed="false" data-hover>업무 연계 184</button>
+        </div>
+        <p class="globe__note"></p>
+        <p class="globe__tag"></p>
+        <blockquote class="globe__quote" aria-live="polite"></blockquote>
+        <div class="globe__nav">
+          <button type="button" class="pill pill--round" data-step="-1" aria-label="이전 후기" data-hover>←</button>
+          <span class="globe__count"></span>
+          <button type="button" class="pill pill--round" data-step="1" aria-label="다음 후기" data-hover>→</button>
+        </div>
+        <p class="globe__hint" aria-hidden="true"><span class="hero__hint-icon">↖</span> 구체를 돌리고, 밝은 점을 눌러 보세요</p>
+      </div>
+    </div>
+    <!-- 수강생 설문 원문 — 구체의 자료이자, 3D를 못 쓰는 환경에서 보이는 후기 띠 -->
     <div class="quotes reveal" id="quotes" aria-label="수강생 설문 응답">
       <div class="quotes__row"><ul class="quotes__track">
-        <li>“강의 양이 많아도 전달력이 좋았습니다.”</li>
-        <li>“추상적인 개념을 이해하기 쉽게 비유로 잘 설명해주심”</li>
-        <li>“RAG에 대한 개념을 잘 몰랐는데, 사례를 쉽게 설명해주시면서 정확하게 이해할 수 있게 됐습니다.”</li>
-        <li>“어려울 수 있는 내용을 최대한 이해할 수 있게 쉽게 설명해준 점이 인상깊었습니다.”</li>
-        <li>“강사님이 눈높이에 맞춰 잘 알려주십니다.”</li>
-        <li>“쉽고 친절하게 설명해주셔서 흡입력과 몰입력이 좋았습니다!”</li>
-        <li>“클로드를 처음 사용하는데 무리없이 수업을 따라갈 수 있었음”</li>
-        <li>“강의 내용이 쏙쏙 들어와서 너무 좋았습니다.”</li>
+        <li data-cat="delivery">“교육 내용이 많았음에도 불구하고 속도감 있고 정확한 설명으로 전반적인 집중도가 매우 높았습니다. 강사님의 전달력이 너무 탁월했던 강의였어요.”</li>
+        <li data-cat="delivery">“추상적인 개념을 이해하기 쉽게 비유로 잘 설명해주심”</li>
+        <li data-cat="practice">“오전에 배운 내용을 오후에 바로 해볼 수 있어서 내용이 자연스럽게 이해되었습니다. 지금까지 들은 교육 중 최고였습니다.”</li>
+        <li data-cat="delivery">“RAG에 대한 개념을 잘 몰랐는데, 사례를 쉽게 설명해주시면서 정확하게 이해할 수 있게 됐습니다.”</li>
+        <li data-cat="work">“실습 위주의 교육이라 참여도가 높았던 것 같고 바로 업무에 써먹을 수 있을 정도로 상세히 알려주셔서 좋았습니다.”</li>
+        <li data-cat="delivery">“어려울 수 있는 내용을 최대한 이해할 수 있게 쉽게 설명해준 점이 인상깊었습니다.”</li>
+        <li data-cat="practice">“실습 형태로 진행되어서, 지식을 단순히 학습하는게 아니라 스킬을 체득할 수 있어서 좋았습니다.”</li>
+        <li data-cat="delivery">“강사님이 눈높이에 맞춰 잘 알려주십니다.”</li>
+        <li data-cat="work">“각자 업무에 연관된 project로 진행해서 어떻게 활용할지 더 직접적으로 와닿아서 좋았습니다.”</li>
+        <li data-cat="delivery">“쉽고 친절하게 설명해주셔서 흡입력과 몰입력이 좋았습니다!”</li>
+        <li data-cat="practice">“이론과 실습 동시에 진행해서 이해하기 쉬웠어요.”</li>
+        <li data-cat="rest">“기회가 된다면 같은 강사님의 수업을 꼭 다시 듣고 싶습니다.”</li>
       </ul></div>
       <div class="quotes__row quotes__row--rev"><ul class="quotes__track">
-        <li>“오전에 배운 내용을 오후에 바로 해볼 수 있어서 내용이 자연스럽게 이해되었습니다. 지금까지 들은 교육 중 최고였습니다.”</li>
-        <li>“실습 위주의 교육이라 참여도가 높았던 것 같고 바로 업무에 써먹을 수 있을 정도로 상세히 알려주셔서 좋았습니다.”</li>
-        <li>“각자 업무에 연관된 project로 진행해서 어떻게 활용할지 더 직접적으로 와닿아서 좋았습니다.”</li>
-        <li>“그대로 자리로 가져가 고도화해 볼 생각에 신납니다.”</li>
-        <li>“최근에 AI 교육 많이 받았는데, 제일 도움된 거 같네요.”</li>
-        <li>“기회가 된다면 같은 강사님의 수업을 꼭 다시 듣고 싶습니다.”</li>
-        <li>“단순하게 따라 하는 것이 아닌 원리를 이해하고 실제로 적용할 수 있을 것 같음.”</li>
-        <li>“후속 교육이 있으면 좋겠습니다.”</li>
+        <li data-cat="delivery">“강의 양이 많아도 전달력이 좋았습니다.”</li>
+        <li data-cat="work">“그대로 자리로 가져가 고도화해 볼 생각에 신납니다.”</li>
+        <li data-cat="delivery">“클로드를 처음 사용하는데 무리없이 수업을 따라갈 수 있었음”</li>
+        <li data-cat="practice">“다른 AI교육보다 만든 결과물을 지연 없이 바로바로 볼수 있고, 자료와 실습이 맞아서 너무 좋았어요”</li>
+        <li data-cat="work">“단순하게 따라 하는 것이 아닌 원리를 이해하고 실제로 적용할 수 있을 것 같음.”</li>
+        <li data-cat="delivery">“강의 내용이 쏙쏙 들어와서 너무 좋았습니다.”</li>
+        <li data-cat="practice">“실습과 이론이 적절히 분배되어 있고 실습을 위한 준비가 잘 되어 있음”</li>
+        <li data-cat="work">“실제 업무에 적용할 수 있는 프로젝트를 짧게나마 진행해봐서 실무 적용에 대한 실마리를 얻어 갈 수 있었습니다.”</li>
+        <li data-cat="delivery">“많은 내용을 명확하게 설명해주셔서 좋았습니다. 실습도 시간 넉넉하게 주셔서 좋았습니다.”</li>
+        <li data-cat="work">“내 업무에 적용할 수 있을지를 고민해볼 수 있는 시간이 주어져서 좋았습니다.”</li>
+        <li data-cat="practice">“여러 기능을 배우면서 실습 결과물까지 도출하는 과정이 좋았습니다”</li>
+        <li data-cat="rest">“최근에 AI 교육 많이 받았는데, 제일 도움된 거 같네요.”</li>
+        <li data-cat="rest">“후속 교육이 있으면 좋겠습니다.”</li>
       </ul></div>
     </div>
     <ul class="chips reviews__more reveal" aria-label="그 밖의 긍정 피드백">
@@ -220,6 +250,24 @@
           </ul>
         </div></div>
       </div>
+    </div>
+    <!-- 에이전트 구성 체험 (Three.js) — 불러오지 못하면 숨겨진 채로 남는다 -->
+    <div class="lab" id="agentLab" hidden>
+      <div class="lab__head">
+        <div>
+          <h3>에이전트 구성 체험</h3>
+          <p>같은 업무도 상황에 따라 구성이 달라집니다. 노드를 이어서 업무가 결과물까지 흘러가게 해 보세요.</p>
+        </div>
+        <div class="lab__btns">
+          <button type="button" class="pill pill--ink is-on" data-mode="single" aria-pressed="true" data-hover>싱글 에이전트</button>
+          <button type="button" class="pill pill--ink" data-mode="multi" aria-pressed="false" data-hover>멀티 에이전트</button>
+          <button type="button" class="pill pill--ink pill--ghost" data-act="demo" data-hover>예시 보기</button>
+          <button type="button" class="pill pill--ink pill--ghost" data-act="clear" data-hover>지우기</button>
+        </div>
+      </div>
+      <div class="lab__stage"><div class="lab__labels" aria-hidden="true"></div></div>
+      <p class="lab__status" aria-live="polite"></p>
+      <p class="lab__desc"></p>
     </div>
   </section>
 
@@ -377,6 +425,7 @@
   <a class="modal__link" href="https://coursera.org/verify/9OM1JH6PCDNG" target="_blank" rel="noopener">수료 여부 확인하기</a></p>
 </template>
 
-<script src="js/main.js?v=6"></script>
+<script src="js/main.js?v=7"></script>
+<script src="js/scenes.js?v=7"></script>
 </body>
 </html>
