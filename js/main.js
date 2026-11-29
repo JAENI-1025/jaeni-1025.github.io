@@ -122,12 +122,13 @@
       const strongs = en.target.querySelectorAll('strong[data-count]');
       strongs.forEach(s => {
         const target = +s.dataset.count, suffix = s.dataset.suffix || '';
-        if (reduced) { s.textContent = target + suffix; return; }
+        const decimals = +(s.dataset.decimals || 0);   // 4.76처럼 소수점이 있는 숫자
+        if (reduced) { s.textContent = target.toFixed(decimals) + suffix; return; }
         const t0 = performance.now(), DUR = 1400;
         (function tick(t) {
           const p = Math.min((t - t0) / DUR, 1);
           const eased = 1 - Math.pow(1 - p, 3);
-          s.textContent = Math.round(target * eased) + suffix;
+          s.textContent = (target * eased).toFixed(decimals) + suffix;
           if (p < 1) requestAnimationFrame(tick);
         })(t0);
       });
@@ -135,22 +136,6 @@
   }, { threshold: 0.4 });
   const stats = document.querySelector('.stats');
   if (stats) statIO.observe(stats);
-
-  /* ───── 타임라인 선 드로잉 ───── */
-  const timeline = document.querySelector('.timeline');
-  if (timeline && !reduced) {
-    const drawTimeline = () => {
-      const r = timeline.getBoundingClientRect();
-      const vh = innerHeight;
-      const progress = Math.min(Math.max((vh * 0.75 - r.top) / r.height, 0), 1);
-      timeline.style.setProperty('--draw', (progress * 100).toFixed(1) + '%');
-    };
-    addEventListener('scroll', drawTimeline, { passive: true });
-    addEventListener('load', drawTimeline);
-    drawTimeline();
-  } else if (timeline) {
-    timeline.style.setProperty('--draw', '100%');
-  }
 
   /* ───── 모달 ───── */
   const modal = document.getElementById('modal');
