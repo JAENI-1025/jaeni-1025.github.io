@@ -1,4 +1,4 @@
-/* Jeong Jaeyoun portfolio — interactions */
+/* Jeong Jaeyoun — AX instructor site interactions */
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(pointer: fine)').matches;
@@ -26,7 +26,7 @@
       if (cursorRaf === null) cursorRaf = requestAnimationFrame(cursorLoop);
     });
 
-    document.querySelectorAll('a, button, [data-hover], .card').forEach(el => {
+    document.querySelectorAll('a, button, [data-hover]').forEach(el => {
       el.addEventListener('mouseenter', () => document.body.classList.add('is-hovering'));
       el.addEventListener('mouseleave', () => document.body.classList.remove('is-hovering'));
     });
@@ -136,165 +136,6 @@
   const stats = document.querySelector('.stats');
   if (stats) statIO.observe(stats);
 
-  /* ───── 워크 카드: 호버 영상 미리보기 ───── */
-  document.querySelectorAll('.card').forEach(card => {
-    const video = card.querySelector('.card__video');
-    if (video && finePointer && !reduced) {
-      card.addEventListener('mouseenter', () => {
-        card.classList.add('is-preview');
-        video.play().catch(() => {});
-      });
-      card.addEventListener('mouseleave', () => {
-        card.classList.remove('is-preview');
-        video.pause();
-      });
-    }
-  });
-
-  /* ───── 토키랜드 그림맞추기: 드래그 앤 드롭 ───── */
-  const gameCard = document.querySelector('.card--game');
-  if (gameCard) {
-    const pieces = [...gameCard.querySelectorAll('.toki-piece')];
-    const slots = [...gameCard.querySelectorAll('.toki-slot')];
-    const replayBtn = gameCard.querySelector('.toki-replay');
-    const scoreNum = gameCard.querySelector('.toki-score span');
-    const cheerNote = gameCard.querySelector('.toki-cheer span');
-    let solved = 0, misses = 0, missTimer = null;
-
-    // 틀린 칸에 놓았을 때: 칸을 붉게 흔들고 안내 문구와 오답 수를 보여준다
-    function flagMiss(slot) {
-      misses++;
-      if (scoreNum) scoreNum.textContent = misses;
-      gameCard.classList.add('has-miss', 'is-missed');
-      slot.classList.add('is-wrong');
-      clearTimeout(missTimer);
-      missTimer = setTimeout(() => {
-        gameCard.classList.remove('is-missed');
-        slot.classList.remove('is-wrong');
-      }, 1100);
-    }
-
-    const board = gameCard.querySelector('.toki-game');
-
-    // 조각 중심에서 가장 가까운 빈칸을 고른다. 칸이 작아 정확히 겹칠 필요는 없게 한다
-    function nearestSlot(cx, cy) {
-      const reach = board.getBoundingClientRect().width * 0.2;
-      let best = null, bestD = Infinity;
-      slots.forEach(s => {
-        if (s.classList.contains('is-filled')) return;
-        const r = s.getBoundingClientRect();
-        const d = Math.hypot(cx - (r.left + r.width / 2), cy - (r.top + r.height / 2));
-        if (d < bestD) { bestD = d; best = s; }
-      });
-      return bestD <= reach ? best : null;
-    }
-
-    function clearDragStyles(piece) {
-      piece.style.transition = '';
-      piece.style.position = '';
-      piece.style.left = '';
-      piece.style.top = '';
-      piece.style.width = '';
-    }
-
-    // 맞는 칸으로 미끄러져 들어가는 연출
-    function snapInto(piece, slot, done) {
-      const r = slot.getBoundingClientRect();
-      const ratio = (piece.naturalWidth / piece.naturalHeight) ||
-                    (piece.offsetWidth / piece.offsetHeight) || 1;
-      const w = ratio > r.width / r.height ? r.width : r.height * ratio;
-      const h = w / ratio;
-      piece.style.transition =
-        'left .26s cubic-bezier(.33,1.2,.5,1),top .26s cubic-bezier(.33,1.2,.5,1),width .26s ease';
-      piece.style.left = (r.left + (r.width - w) / 2) + 'px';
-      piece.style.top = (r.top + (r.height - h) / 2) + 'px';
-      piece.style.width = w + 'px';
-      setTimeout(done, 270);
-    }
-
-    pieces.forEach(piece => {
-      piece.addEventListener('pointerdown', e => {
-        if (piece.classList.contains('is-placed')) return;
-        e.preventDefault();
-
-        const rect = piece.getBoundingClientRect();
-        const grabX = e.clientX - rect.left;
-        const grabY = e.clientY - rect.top;
-
-        piece.classList.remove('is-returning');
-        piece.classList.add('is-dragging');
-        gameCard.classList.add('is-playing');   // 드래그하는 동안만 빈칸 안내선을 띄운다
-        piece.style.position = 'fixed';
-        piece.style.width = rect.width + 'px';
-        piece.style.left = rect.left + 'px';
-        piece.style.top = rect.top + 'px';
-        piece.setPointerCapture(e.pointerId);
-
-        // 조각 중심 좌표 (포인터가 아니라 조각 자체를 기준으로 판정한다)
-        const centerOf = ev => {
-          const r = piece.getBoundingClientRect();
-          return [ev.clientX - grabX + r.width / 2, ev.clientY - grabY + r.height / 2];
-        };
-
-        const onMove = ev => {
-          piece.style.left = (ev.clientX - grabX) + 'px';
-          piece.style.top = (ev.clientY - grabY) + 'px';
-          const hit = nearestSlot(...centerOf(ev));
-          slots.forEach(s => s.classList.toggle('is-over', s === hit));
-        };
-
-        const onUp = ev => {
-          piece.removeEventListener('pointermove', onMove);
-          piece.removeEventListener('pointerup', onUp);
-          piece.removeEventListener('pointercancel', onUp);
-          slots.forEach(s => s.classList.remove('is-over'));
-          gameCard.classList.remove('is-playing');
-
-          const hit = nearestSlot(...centerOf(ev));
-
-          if (hit && hit.dataset.key === piece.dataset.key) {
-            snapInto(piece, hit, () => {
-              piece.classList.remove('is-dragging');
-              clearDragStyles(piece);
-              hit.classList.add('is-filled');
-              piece.classList.add('is-placed');
-              if (++solved === slots.length) {
-                if (cheerNote) {
-                  cheerNote.textContent = misses
-                    ? `${misses}번 틀리고 완성했어요`
-                    : '한 번도 안 틀렸어요';
-                }
-                setTimeout(() => gameCard.classList.add('is-cleared'), 320);
-              }
-            });
-          } else {
-            piece.classList.remove('is-dragging');
-            clearDragStyles(piece);
-            piece.classList.add('is-returning');
-            setTimeout(() => piece.classList.remove('is-returning'), 420);
-            if (hit) flagMiss(hit);   // 칸 근처에 놓은 경우에만 오답으로 센다
-          }
-        };
-
-        piece.addEventListener('pointermove', onMove);
-        piece.addEventListener('pointerup', onUp);
-        piece.addEventListener('pointercancel', onUp);
-      });
-    });
-
-    if (replayBtn) {
-      replayBtn.addEventListener('click', () => {
-        clearTimeout(missTimer);
-        gameCard.classList.remove('is-cleared', 'has-miss', 'is-missed');
-        slots.forEach(s => s.classList.remove('is-filled', 'is-wrong'));
-        pieces.forEach(p => p.classList.remove('is-placed'));
-        solved = 0;
-        misses = 0;
-        if (scoreNum) scoreNum.textContent = '0';
-      });
-    }
-  }
-
   /* ───── 타임라인 선 드로잉 ───── */
   const timeline = document.querySelector('.timeline');
   if (timeline && !reduced) {
@@ -328,8 +169,7 @@
     modalContent.querySelectorAll('video').forEach(v => v.pause());
     modalContent.replaceChildren();
   }
-  // 갤러리 항목은 드래그 판별이 필요해 아래에서 따로 처리한다
-  document.querySelectorAll('[data-modal]:not(.pgal__item)').forEach(el => {
+  document.querySelectorAll('[data-modal]').forEach(el => {
     el.addEventListener('click', () => openModal(el.dataset.modal));
     // 키보드로도 열 수 있게 (버튼이 아닌 요소에만 필요)
     if (el.tabIndex >= 0 && el.tagName !== 'BUTTON') {
@@ -340,64 +180,6 @@
   });
   modal.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
-
-  /* ───── 포스터 갤러리: 드래그 스크롤 + 중앙 캡션 ───── */
-  const pgal = document.getElementById('pgal');
-  if (pgal) {
-    const items = [...pgal.querySelectorAll('.pgal__item')];
-    const capTitle = document.getElementById('pgalTitle');
-    const capCat = document.getElementById('pgalCat');
-    let centerRaf = null;
-
-    function updateCenter() {
-      centerRaf = null;
-      const mid = pgal.scrollLeft + pgal.clientWidth / 2;
-      let best = null, bestDist = Infinity;
-      for (const it of items) {
-        const c = it.offsetLeft + it.offsetWidth / 2;
-        const d = Math.abs(c - mid);
-        if (d < bestDist) { bestDist = d; best = it; }
-      }
-      if (!best || best.classList.contains('is-center')) return;
-      items.forEach(it => it.classList.toggle('is-center', it === best));
-      capTitle.textContent = best.dataset.title;
-      capCat.textContent = best.dataset.cat;
-    }
-    let centerTimer = null;
-    function queueCenter() {
-      if (centerRaf === null) centerRaf = requestAnimationFrame(updateCenter);
-      // rAF가 지연되는 환경 대비 폴백
-      clearTimeout(centerTimer);
-      centerTimer = setTimeout(updateCenter, 150);
-    }
-    pgal.addEventListener('scroll', queueCenter, { passive: true });
-    addEventListener('resize', queueCenter);
-    addEventListener('load', queueCenter);
-    updateCenter();
-
-    // 드래그로 넘기기
-    let dragging = false, dragMoved = false, startX = 0, startLeft = 0;
-    pgal.addEventListener('pointerdown', e => {
-      dragging = true; dragMoved = false;
-      startX = e.clientX; startLeft = pgal.scrollLeft;
-      pgal.classList.add('is-drag');
-    });
-    addEventListener('pointermove', e => {
-      if (!dragging) return;
-      const dx = e.clientX - startX;
-      if (Math.abs(dx) > 5) dragMoved = true;
-      pgal.scrollLeft = startLeft - dx;
-    });
-    addEventListener('pointerup', () => {
-      if (dragging) { dragging = false; pgal.classList.remove('is-drag'); }
-    });
-
-    // 클릭(드래그가 아닐 때만) → 해당 프로젝트 모달
-    items.forEach(it => it.addEventListener('click', () => {
-      if (dragMoved || !it.dataset.modal) return;
-      openModal(it.dataset.modal);
-    }));
-  }
 
   /* ───── 이메일·전화번호 복사 ───── */
   document.querySelectorAll('[data-copy]').forEach(btn => {

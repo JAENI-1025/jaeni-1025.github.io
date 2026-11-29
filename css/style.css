@@ -167,252 +167,28 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 }
 .stats__item span{font-size:13px;color:var(--gray)}
 
-/* ═══════════ WORK ═══════════ */
-.work__grid{
-  display:grid;gap:clamp(20px,3vw,36px);
-  grid-template-columns:repeat(12,1fr);
+/* ═══════════ TEACHING ═══════════ */
+/* 함께한 기업·기관 — 로고 대신 이름을 가운뎃점으로 이어 한 줄에 훑어보게 한다 */
+.clients{
+  list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;
+  gap:6px 0;
+  font-weight:700;font-size:clamp(17px,2.2vw,26px);letter-spacing:-.01em;
+  padding-bottom:clamp(28px,5vh,44px);margin-bottom:clamp(28px,5vh,44px);
+  border-bottom:1px solid var(--line);
 }
-.card{position:relative;grid-column:span 6}
-.card--wide{grid-column:1/-1}
-.card--half{grid-column:span 6}
-.card--half .card__media{aspect-ratio:16/9}
-/* 아이패드 비율, 가운데 정렬 (half 카드 대비 1.25배) */
-.card--pad{grid-column:1/-1;width:100%;max-width:62.5%;margin-inline:auto}
-.card--pad .card__media{aspect-ratio:4/3}
-
-/* ── 토키랜드 미니게임 ── */
-/* 게임 카드는 위아래 간격을 카드 사이 기본 간격의 1.5배로 벌린다 */
-.card--game{max-width:57%;margin-block:calc(clamp(20px,3vw,36px) * .5)}
-.card--game .card__media{overflow:hidden}
-
-/* 왼쪽 게임판 + 오른쪽 조각 트레이 */
-.toki-stage{display:flex;align-items:stretch;gap:clamp(14px,1.8vw,26px)}
-.toki-stage .card__media{flex:1 1 auto;min-width:0}
-.toki-game{position:relative}
-.toki-game__bg{width:100%;height:100%;object-fit:cover;display:block}
-
-/* 검은 실루엣 위에 얹히는 빈칸 */
-.toki-slot{
-  position:absolute;left:var(--x);top:var(--y);
-  width:var(--w);height:var(--h);
-  transform:translate(-50%,-50%);
-  z-index:2;
+.clients li{white-space:nowrap}
+.clients li + li::before{
+  content:'·';color:var(--accent);font-weight:300;margin:0 .45em;
 }
-.toki-slot::before{                     /* 드롭 가이드 */
-  content:'';position:absolute;inset:-24% -20%;
-  border-radius:12px;border:2px dashed transparent;
-  transition:border-color .18s,background-color .18s;
+/* 교육 목록은 경력 타임라인과 같은 폭까지 넓힌다 */
+.teaching .ax__list{max-width:860px}
+.teaching__body h3{
+  font-weight:700;font-size:clamp(15px,2vw,19px);margin-bottom:8px;
+  display:flex;align-items:baseline;gap:12px;
 }
-.card--game.is-playing .toki-slot::before{border-color:rgba(47,69,255,.42)}
-.card--game.is-playing .toki-slot.is-filled::before{border-color:transparent}
-.toki-slot.is-over::before{border-color:var(--accent);background-color:rgba(47,69,255,.16)}
-.toki-slot.is-wrong::before{
-  border-color:var(--wrong);background-color:rgba(216,58,63,.2);
-  animation:tokiWrong .42s ease;
-}
-@keyframes tokiWrong{
-  0%,100%{transform:translateX(0)}
-  25%{transform:translateX(-6px)}
-  75%{transform:translateX(6px)}
-}
-.toki-slot::after{                      /* 채워진 컬러 그림 */
-  content:'';position:absolute;inset:0;
-  background:var(--art) center/contain no-repeat;
-  opacity:0;transition:opacity .16s;
-}
-.toki-slot.is-filled::after{opacity:1}
-.toki-slot[data-key="car"]  {--art:url(../assets/img/game/car.png)}
-.toki-slot[data-key="space"]{--art:url(../assets/img/game/space.png)}
-.toki-slot[data-key="astro"]{--art:url(../assets/img/game/astro.png)}
-.toki-slot[data-key="earth"]{--art:url(../assets/img/game/earth.png)}
-
-/* 오른쪽 물결 트레이 */
-.toki-pieces{
-  /* 물결이 잘록해지는 지점 폭이 트레이의 73%라, 조각 크기는 거기에 맞춰 정한다 */
-  position:relative;flex:0 0 clamp(118px,8.5vw,136px);
-  display:flex;flex-direction:column;align-items:center;justify-content:space-around;
-  gap:8px;padding:22px 12px;
-}
-.toki-tray{
-  position:absolute;inset:0;width:100%;height:100%;z-index:0;
-  fill:#fff;stroke:rgba(20,20,15,.07);stroke-width:1;
-  filter:drop-shadow(0 6px 18px rgba(20,20,15,.08));
-}
-.toki-tray--h{display:none}
-.toki-piece{
-  position:relative;z-index:1;
-  width:var(--w);max-width:100%;height:auto;
-  cursor:grab;touch-action:none;-webkit-user-drag:none;user-select:none;
-  filter:drop-shadow(0 8px 16px rgba(20,20,15,.18));
-  animation:tokiBob 3.6s ease-in-out infinite;
-  animation-delay:var(--d,0s);
-}
-.toki-piece:nth-of-type(2){--d:.9s}
-.toki-piece:nth-of-type(3){--d:1.8s}
-.toki-piece:nth-of-type(4){--d:2.6s}
-@keyframes tokiBob{
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(-7px)}
-}
-.toki-piece.is-dragging{
-  animation:none;transform:none;cursor:grabbing;z-index:9999;
-  filter:drop-shadow(0 20px 32px rgba(20,20,15,.3));
-}
-.toki-piece.is-placed{opacity:0;pointer-events:none;animation:none}
-.toki-piece.is-returning{animation:tokiShake .4s ease}
-@keyframes tokiShake{
-  0%,100%{transform:rotate(0)}
-  25%{transform:rotate(-9deg)}
-  75%{transform:rotate(9deg)}
-}
-
-/* 오답 피드백 */
-.toki-miss{
-  position:absolute;left:50%;top:15%;transform:translate(-50%,-6px);
-  z-index:6;pointer-events:none;white-space:nowrap;
-  background:var(--wrong);color:#fff;border-radius:999px;
-  padding:7px 15px;font-family:var(--font-ko);font-size:12.5px;font-weight:500;
-  box-shadow:0 10px 24px rgba(216,58,63,.3);
-  opacity:0;transition:opacity .2s,transform .3s cubic-bezier(.34,1.56,.64,1);
-}
-.card--game.is-missed .toki-miss{opacity:1;transform:translate(-50%,0)}
-.toki-score{
-  position:absolute;left:12px;top:12px;z-index:6;pointer-events:none;
-  background:rgba(255,255,255,.92);color:var(--wrong);border-radius:999px;
-  padding:5px 12px;font-family:var(--font-ko);font-size:12px;font-weight:600;
-  box-shadow:0 6px 16px rgba(20,20,15,.14);
-  opacity:0;transform:scale(.8);
-  transition:opacity .2s,transform .3s cubic-bezier(.34,1.56,.64,1);
-}
-.card--game.has-miss .toki-score{opacity:1;transform:scale(1)}
-
-/* 완료 축하 */
-.toki-cheer{
-  position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.7);
-  z-index:6;text-align:center;pointer-events:none;
-  background:rgba(255,255,255,.94);border-radius:20px;
-  padding:18px 30px;box-shadow:0 18px 40px rgba(20,20,15,.22);
-  opacity:0;transition:opacity .3s,transform .5s cubic-bezier(.34,1.56,.64,1);
-}
-.toki-cheer strong{display:block;font-weight:700;font-size:clamp(18px,2.4vw,26px)}
-.toki-cheer span{font-size:12.5px;color:var(--gray)}
-.card--game.is-cleared .toki-cheer{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.toki-replay{
-  position:absolute;right:12px;bottom:10px;z-index:7;
-  border:1px solid var(--line);background:#fff;color:var(--ink);
-  border-radius:999px;padding:7px 16px;font-family:var(--font-ko);font-size:12px;
-  opacity:0;pointer-events:none;transition:opacity .3s;
-}
-.card--game.is-cleared .toki-replay{opacity:1;pointer-events:auto}
-
-/* 카드 정보 보조 요소 */
-.card__play{
-  font-family:var(--font-ko);font-weight:300;font-size:11.5px;
-  color:var(--accent);background:var(--accent-soft);
-  border-radius:999px;padding:4px 11px;margin-left:8px;white-space:nowrap;
-}
-.card--game.is-cleared .card__play{display:none}
-.card__more{
-  position:relative;
-  border:none;background:none;color:var(--accent);font-family:var(--font-ko);
-  font-size:12.5px;margin-left:10px;border-bottom:1px solid currentColor;padding:0 1px;
-}
-/* 글자 크기는 그대로 두고, 손가락으로 누를 자리만 44px 높이로 넓힌다.
-   위쪽 퍼즐 트레이와는 43px 떨어져 있어 조각 드래그를 가로채지 않는다 */
-.card__more::after{
-  content:'';position:absolute;left:-10px;right:-10px;top:-16px;bottom:-16px;
-}
-
-.card__media{
-  position:relative;overflow:hidden;border-radius:var(--radius);
-  aspect-ratio:4/3;background:var(--accent-soft);
-}
-.card--wide .card__media{aspect-ratio:21/9}
-.card__media img{
-  width:100%;height:100%;object-fit:cover;
-  transition:transform .6s cubic-bezier(.22,1,.36,1);
-}
-/* 게임판은 확대하지 않는다 — 커서 아래에서 빈칸이 어긋나고 가장자리가 잘린다 */
-.card:not(.card--game):hover .card__media img{transform:scale(1.04)}
-.card__video{
-  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-  opacity:0;transition:opacity .4s;
-}
-.card.is-preview .card__video{opacity:1}
-.card__info{
-  display:flex;justify-content:space-between;align-items:baseline;
-  padding:14px 4px 0;gap:12px;
-}
-.card__info h3{font-family:var(--font-ko);font-weight:700;font-size:clamp(15px,1.8vw,19px)}
-.card__info p{font-size:12.5px;color:var(--gray);text-align:right}
-.card__year{
-  font-family:var(--font-en);font-weight:300;letter-spacing:1px;
-  margin-left:10px;color:var(--accent);
-  white-space:nowrap;   /* '2022–2023'이 붙임표 뒤에서 갈라지지 않게 */
-}
-
-/* 토키랜드 더미 그래픽 */
-.card__media--dummy{display:grid;place-items:center;background:var(--accent-soft)}
-.dummy-toki{position:relative;width:120px;height:120px}
-.dummy-toki__face{
-  position:absolute;inset:auto 0 0 0;margin:auto;width:96px;height:76px;
-  background:var(--accent);border-radius:48px 48px 42px 42px;
-  left:12px;
-}
-.dummy-toki__ear{
-  position:absolute;top:-6px;width:26px;height:62px;border-radius:14px;
-  background:var(--accent);transform-origin:bottom center;
-}
-.dummy-toki__ear--l{left:28px;transform:rotate(-10deg);animation:earL 3s ease-in-out infinite}
-.dummy-toki__ear--r{right:28px;transform:rotate(10deg);animation:earR 3s ease-in-out infinite}
-@keyframes earL{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(-22deg)}}
-@keyframes earR{0%,100%{transform:rotate(10deg)}50%{transform:rotate(22deg)}}
-.dummy-toki__tag{
-  position:absolute;bottom:-34px;left:50%;transform:translateX(-50%);
-  font-size:11px;color:var(--gray);white-space:nowrap;
-}
-
-/* ═══════════ POSTERS (가로 드래그 갤러리) ═══════════ */
-.posters{padding-left:0;padding-right:0}
-.section-title--pad{margin-left:var(--pad);margin-right:var(--pad)}
-.pgal{
-  overflow-x:auto;overscroll-behavior-x:contain;
-  scroll-snap-type:x proximity;
-  cursor:grab;-webkit-overflow-scrolling:touch;
-  scrollbar-width:none;
-}
-.pgal::-webkit-scrollbar{display:none}
-.pgal.is-drag{cursor:grabbing;scroll-snap-type:none}
-.pgal__track{
-  display:flex;align-items:center;
-  gap:clamp(32px,5vw,80px);
-  padding:44px calc(50vw - 140px) 56px;
-  width:max-content;
-}
-.pgal__item{
-  flex:none;margin:0;scroll-snap-align:center;
-  transition:transform .55s cubic-bezier(.22,1,.36,1);
-  transform:rotate(-2.2deg);
-}
-.pgal__item:nth-child(even){transform:rotate(2deg) translateY(12px)}
-.pgal__item img{
-  height:clamp(300px,54vh,480px);width:auto;max-width:none;
-  border-radius:4px;
-  box-shadow:0 22px 60px rgba(20,20,15,.20);
-  user-select:none;-webkit-user-drag:none;pointer-events:none;
-}
-.pgal__item.is-center{transform:rotate(0) scale(1.03)}
-.pgal__item[data-modal]{cursor:pointer}
-.pgal__caption{
-  text-align:center;display:flex;flex-direction:column;gap:6px;
-  padding:0 var(--pad);
-  margin-top:clamp(36px,6vh,72px);
-}
-.pgal__caption strong{font-weight:700;font-size:clamp(16px,2.2vw,21px)}
-.pgal__caption span{font-size:13px;color:var(--gray)}
-.pgal__hint{
-  text-align:center;font-size:11.5px;color:var(--gray);
-  margin-top:18px;
+.teaching__year{
+  font-family:var(--font-en);font-weight:800;font-size:.9em;
+  letter-spacing:-.5px;color:var(--accent);
 }
 
 /* ═══════════ JOURNEY ═══════════ */
@@ -457,8 +233,9 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 }
 .ax__list b{white-space:nowrap}
 .ax__list .ax__hours{flex:none}
-/* 강사로 맡은 과정 — 아래 목록과 한 박자 떨어뜨린다 */
-.ax__list .ax__lead{font-weight:500;margin-bottom:22px}
+/* 주강사로 맡은 과정 — 굵기를 올리고, 마지막 줄 아래로 한 박자 떨어뜨린다 */
+.ax__list .ax__lead{font-weight:500}
+.ax__list .ax__lead--last{margin-bottom:22px}
 /* 예정 강의: 평소엔 보이지 않다가, 올리거나 탭하면 희끗하게(35%) 드러난다 */
 .ax__list .ax__upcoming{
   opacity:0;transition:opacity .5s;
@@ -466,7 +243,31 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 }
 .ax__list .ax__upcoming:hover,
 .ax__list .ax__upcoming:focus{opacity:.35}
-.timeline__body .ax__total{margin-top:14px}
+.ax__total{margin-top:14px;font-size:14.5px;color:#4c4c44}
+.ax__total strong{color:var(--ink);font-weight:700}
+
+/* 디자이너 시절 작업 — 백업해 둔 포트폴리오로 가는 카드 */
+.works{
+  display:grid;grid-template-columns:auto 1fr;align-items:center;gap:clamp(18px,3vw,32px);
+  max-width:860px;margin-top:clamp(40px,7vh,72px);
+  padding:clamp(18px,2.6vw,26px);border:1px solid var(--line);border-radius:var(--radius);
+  background:#fff;transition:border-color .35s,transform .35s cubic-bezier(.22,1,.36,1);
+}
+.works:hover{border-color:var(--accent);transform:translateY(-4px)}
+.works__thumbs{display:flex}
+.works__thumbs img{
+  width:78px;height:auto;aspect-ratio:1130/1600;object-fit:cover;border-radius:4px;
+  box-shadow:0 8px 20px rgba(20,20,15,.16);
+  transition:transform .45s cubic-bezier(.22,1,.36,1);
+}
+.works__thumbs img + img{margin-left:-22px}
+.works__thumbs img:nth-child(1){transform:rotate(-4deg)}
+.works__thumbs img:nth-child(3){transform:rotate(4deg)}
+.works:hover .works__thumbs img:nth-child(1){transform:rotate(-8deg) translateX(-6px)}
+.works:hover .works__thumbs img:nth-child(3){transform:rotate(8deg) translateX(6px)}
+.works__text{display:flex;flex-direction:column;gap:4px}
+.works__text strong{font-weight:700;font-size:clamp(15px,2vw,18px)}
+.works__text span{font-size:13px;color:var(--accent)}
 .timeline__tag{
   display:inline-block;margin-top:12px;padding:5px 14px;border-radius:999px;
   font-size:11.5px;letter-spacing:1px;
@@ -584,26 +385,11 @@ body.modal-open{overflow:hidden}
 
 /* ═══════════ 반응형 ═══════════ */
 @media (max-width:720px){
-  .work__grid{grid-template-columns:1fr}
-  .card,.card--half,.card--pad{grid-column:1/-1}
-  .card--pad,.card--game{max-width:100%}
-  .card--half .card__media{aspect-ratio:16/9}
-  .card--pad .card__media{aspect-ratio:4/3}
-  /* 좁은 화면에서는 물결 트레이를 게임판 아래 가로로 눕힌다 */
-  .toki-stage{flex-direction:column;gap:12px}
-  .toki-pieces{flex:none;flex-direction:row;justify-content:space-around;align-items:center;
-    padding:14px 22px;min-height:86px}
-  .toki-tray--v{display:none}
-  .toki-tray--h{display:block}
-  .toki-piece{animation:none;width:calc(var(--w) * .92)}
-  /* 가로로 누운 트레이는 높이가 제약이라 우주인은 세로 트레이만큼 키우지 않는다 */
-  .toki-piece[data-key="astro"]{width:42px}
-  .toki-miss{font-size:11.5px;padding:6px 12px}
   .tools__cols{grid-template-columns:1fr}
   .br-desktop{display:none}
   .hero__hint{display:none}
-  .pgal__track{padding:32px calc(50vw - 110px) 40px}
-  .pgal__item img{height:min(46vh,380px)}
+  .works{grid-template-columns:1fr}
+  .works__thumbs img{width:64px}
 }
 
 /* ═══════════ 모션 최소화 ═══════════ */
