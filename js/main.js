@@ -198,6 +198,28 @@
     });
   }
 
+  /* ───── 후기 띠: 끊김 없이 흐르도록 한 벌 더 붙인다 ───── */
+  document.querySelectorAll('.quotes__track').forEach(track => {
+    [...track.children].forEach(li => {
+      const copy = li.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      track.appendChild(copy);
+    });
+  });
+  // 파란 바탕(후기 섹션·강조 메모) 위에서는 커서 색을 바꾼다
+  document.querySelectorAll('.reviews, .note--accent').forEach(el => {
+    el.addEventListener('mouseenter', () => document.body.classList.add('on-accent'));
+    el.addEventListener('mouseleave', () => document.body.classList.remove('on-accent'));
+  });
+
+  // 후기 섹션이 화면 맨 위(메뉴 자리)를 지나는 동안 메뉴를 흰색으로
+  const reviewsEl = document.getElementById('reviews');
+  if (reviewsEl) {
+    new IntersectionObserver(es => {
+      es.forEach(en => document.body.classList.toggle('nav-on-accent', en.isIntersecting));
+    }, { rootMargin: '-40px 0px -95% 0px' }).observe(reviewsEl);
+  }
+
   /* ───── 모달 ───── */
   const modal = document.getElementById('modal');
   const modalContent = document.getElementById('modalContent');
