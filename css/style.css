@@ -211,7 +211,7 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 
 /* ═══════════ PROGRAMS ═══════════ */
 /* 눌러서 펼치는 목록 — 한 번에 하나만 열린다 */
-.acc{border-top:2px solid var(--ink);max-width:980px}
+.acc{border-top:2px solid var(--ink)}
 .acc__item{border-bottom:1px solid var(--line)}
 .acc__head{
   width:100%;display:grid;grid-template-columns:auto 1fr auto auto;align-items:baseline;
@@ -259,7 +259,7 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
   content:'·';color:var(--accent);font-weight:300;margin:0 .45em;
 }
 /* 교육 목록은 경력 타임라인과 같은 폭까지 넓힌다 */
-.teaching .ax__list{max-width:860px}
+.teaching .ax__list{max-width:none}
 .teaching__body h3{
   font-weight:700;font-size:clamp(15px,2vw,19px);margin-bottom:8px;
   display:flex;align-items:baseline;gap:12px;
@@ -349,7 +349,7 @@ body.nav-on-accent .nav a,body.nav-on-accent .nav__logo-dot,body.nav-on-accent .
 body.nav-on-accent .nav a::after{background:#fff}
 
 /* ═══════════ TOOLS ═══════════ */
-.tools__cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);max-width:900px}
+.tools__cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px)}
 .tools__col h3{
   font-family:var(--font-en);font-weight:300;font-size:13px;letter-spacing:4px;
   color:var(--gray);margin-bottom:18px;text-transform:uppercase;
