@@ -259,7 +259,13 @@
     wrap.addEventListener('pointercancel', () => { drag = null; wrap.classList.remove('is-dragging'); });
     wrap.addEventListener('pointerleave', () => { if (hover) { hover = null; document.body.classList.remove('is-hovering'); } });
 
-    wrap.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') over = true; });
+    // 멈춤 범위는 무대 전체가 아니라 화면에 보이는 구체의 원 안쪽
+    const RIM = Math.tan(Math.asin(R / camera.position.z)) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    wrap.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      const p = localPoint(e, wrap);
+      over = Math.hypot(p.x - stage.w / 2, p.y - stage.h / 2) <= RIM * stage.h / 2 + 6;
+    });
     wrap.addEventListener('pointerleave', () => { over = false; });
 
     stage.onFrame = (dt, t) => {
