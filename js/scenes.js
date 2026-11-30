@@ -165,9 +165,9 @@
     }
 
     const targetQ = new THREE.Quaternion(), FRONT = new THREE.Vector3(0.0, 0.12, 1).normalize();
-    // 자동 넘김: AUTO초마다 다음 후기로. 포인터가 올라와 있거나 끄는 동안에는 멈춘다
-    const AUTO = 7, AFTER_TOUCH = 10;
-    let focusing = false, settle = 0, wait = AUTO, over = false;
+    // 구체는 계속 돈다. 포인터가 구체 위에 있거나 끄는 동안에만 부드럽게 멈춘다
+    const SPEED = 0.14;
+    let focusing = false, over = false, speed = SPEED;
     function show(q, focus, auto) {
       current = q;
       textEl.setAttribute('aria-live', auto ? 'off' : 'polite');
@@ -180,8 +180,6 @@
         focusing = true;
       }
       seen.add(q);
-      if (!auto) settle = 1.2;
-      wait = auto ? AUTO : AFTER_TOUCH;
     }
     // 지금 앞면에 보이는 후기 점 중에서 아직 안 나온 것을 고른다.
     // 구체는 오른쪽으로 돌기 때문에 왼쪽 안쪽에 있는 점이 가장 오래 보인다.
@@ -245,7 +243,6 @@
           drag.moved = true; focusing = false;
           spin(dx * 0.006, dy * 0.006);
           drag.x = e.clientX; drag.y = e.clientY;
-          settle = 0.8; wait = AFTER_TOUCH;
           wrap.classList.add('is-dragging');
         }
       } else if (e.pointerType !== 'touch') {
@@ -256,29 +253,23 @@
     function up(e) {
       if (!drag) return;
       const wasDrag = drag.moved; drag = null; wrap.classList.remove('is-dragging');
-      if (!wasDrag) { const q = pick(localPoint(e, wrap)); if (q) show(q, true); }
+      if (!wasDrag) { const q = pick(localPoint(e, wrap)); if (q) show(q, false); }
     }
     wrap.addEventListener('pointerup', up);
     wrap.addEventListener('pointercancel', () => { drag = null; wrap.classList.remove('is-dragging'); });
     wrap.addEventListener('pointerleave', () => { if (hover) { hover = null; document.body.classList.remove('is-hovering'); } });
 
-    root.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') over = true; });
-    root.addEventListener('pointerleave', () => { over = false; wait = Math.min(wait, 3); });
-    root.addEventListener('pointerdown', () => { wait = AFTER_TOUCH; });
-    root.addEventListener('focusin', () => { over = true; });
-    root.addEventListener('focusout', () => { over = false; });
+    wrap.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') over = true; });
+    wrap.addEventListener('pointerleave', () => { over = false; });
 
     stage.onFrame = (dt, t) => {
-      const paused = over || !!drag || reduced;
       if (focusing) {
         group.quaternion.slerp(targetQ, reduced ? 1 : 0.09);
         if (group.quaternion.angleTo(targetQ) < 0.01) focusing = false;
-      } else if (!paused) {
-        if (settle > 0) settle -= dt; else spin(dt * 0.12, 0);
-      }
-      if (!paused && !focusing && list.length > 1 && (wait -= dt) <= 0) {
-        const q = pickVisible();
-        if (q) show(q, false, true); else wait = 0.4;   // 보이는 점이 없으면 조금 더 돈 뒤에 다시 고른다
+      } else if (!reduced) {
+        const target = over || drag ? 0 : SPEED;
+        speed += (target - speed) * Math.min(1, dt * 5);
+        if (!drag) spin(dt * speed, 0);
       }
       const s = 0.3 + (reduced ? 0 : Math.sin(t * 3) * 0.035);
       ring.scale.set(s, s, 1);
