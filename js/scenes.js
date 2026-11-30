@@ -144,12 +144,13 @@
     const qGeo = new THREE.BufferGeometry();
     qGeo.setAttribute('position', new THREE.BufferAttribute(qPos, 3));
     qGeo.setAttribute('color', new THREE.BufferAttribute(qCol, 3));
-    group.add(new THREE.Points(qGeo, new THREE.PointsMaterial({ size: 0.24, map: dotTex, vertexColors: true, transparent: true, alphaTest: 0.3, depthWrite: false })));
+    group.add(new THREE.Points(qGeo, new THREE.PointsMaterial({ size: 0.19, map: dotTex, vertexColors: true, transparent: true, alphaTest: 0.3, depthWrite: false })));
 
     const ring = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTex, transparent: true, depthWrite: false }));
     group.add(ring);
 
     let filter = 'all', list = quotes, current = null, hover = null;
+    const v = new THREE.Vector3(), scr = new THREE.Vector3();
     const LIT = [1, 1, 1], SOFT = [0.74, 0.79, 1], DIM = [0.36, 0.44, 1];
     function paint() {
       for (let i = 0; i < N; i++) {
@@ -178,8 +179,24 @@
         targetQ.setFromUnitVectors(q.p.clone().normalize(), FRONT);
         focusing = true;
       }
-      settle = 1.2;
+      seen.add(q);
+      if (!auto) settle = 1.2;
       wait = auto ? AUTO : AFTER_TOUCH;
+    }
+    // 지금 앞면에 보이는 후기 점 중에서 아직 안 나온 것을 고른다.
+    // 구체는 오른쪽으로 돌기 때문에 왼쪽 안쪽에 있는 점이 가장 오래 보인다.
+    const seen = new Set();
+    function pickVisible() {
+      const pool = list.filter(q => q !== current);
+      if (pool.length && pool.every(q => seen.has(q))) seen.clear();
+      let best = null, bestS = -1e9;
+      pool.forEach(q => {
+        v.copy(q.p).applyQuaternion(group.quaternion);
+        if (v.z < 0.55 || Math.abs(v.y) > 1.2 || v.x > 0.5) return;
+        const sc = -Math.abs(v.x + 0.7) - Math.abs(v.y) * 0.3 - (seen.has(q) ? 10 : 0);
+        if (sc > bestS) { best = q; bestS = sc; }
+      });
+      return best;
     }
     function setFilter(f) {
       filter = f;
@@ -190,13 +207,14 @@
         b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on);
       });
       paint();
-      show(list.includes(current) ? current : list[0], true);
+      if (list.includes(current)) return show(current, false);
+      const q = pickVisible();
+      q ? show(q, false) : show(list[0], true);
     }
     root.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => setFilter(b.dataset.filter)));
     root.querySelector('[data-step="-1"]').addEventListener('click', () => show(list[(list.indexOf(current) - 1 + list.length) % list.length], true));
     root.querySelector('[data-step="1"]').addEventListener('click', () => show(list[(list.indexOf(current) + 1) % list.length], true));
 
-    const v = new THREE.Vector3(), scr = new THREE.Vector3();
     function pick(p) {
       let best = null, bestD = 1e9;
       list.forEach(q => {
@@ -258,8 +276,9 @@
       } else if (!paused) {
         if (settle > 0) settle -= dt; else spin(dt * 0.12, 0);
       }
-      if (!paused && list.length > 1 && (wait -= dt) <= 0) {
-        show(list[(list.indexOf(current) + 1) % list.length], true, true);
+      if (!paused && !focusing && list.length > 1 && (wait -= dt) <= 0) {
+        const q = pickVisible();
+        if (q) show(q, false, true); else wait = 0.4;   // 보이는 점이 없으면 조금 더 돈 뒤에 다시 고른다
       }
       const s = 0.3 + (reduced ? 0 : Math.sin(t * 3) * 0.035);
       ring.scale.set(s, s, 1);
@@ -268,7 +287,7 @@
     group.quaternion.setFromAxisAngle(AX, 0.25);
     paint();
     noteEl.textContent = CATS.all.note;
-    show(quotes[0], true);
+    show(pickVisible() || quotes[0], false, true);
     stage.resize();
     root.hidden = false;
     document.getElementById('reviews').classList.add('has-globe');

@@ -325,8 +325,8 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 /* 설문 원문이 흐르는 띠 */
 .quotes{margin:clamp(40px,7vh,72px) calc(var(--pad) * -1) 0;display:grid;gap:14px}
 .quotes__row{overflow:hidden}
-.quotes__track{list-style:none;display:flex;width:max-content;animation:quotes-flow 70s linear infinite}
-.quotes__row--rev .quotes__track{animation-direction:reverse;animation-duration:80s}
+.quotes__track{list-style:none;display:flex;width:max-content;animation:quotes-flow 170s linear infinite}
+.quotes__row--rev .quotes__track{animation-direction:reverse;animation-duration:190s}
 .quotes:hover .quotes__track{animation-play-state:paused}
 .quotes__track li{
   flex:none;max-width:min(78vw,420px);margin-right:14px;
