@@ -358,17 +358,13 @@ body.nav-on-accent .nav a::after{background:#fff}
 .pill:hover{transform:translateY(-2px);border-color:#fff}
 .pill.is-on{background:#fff;color:var(--accent);border-color:#fff}
 .pill--round{width:40px;height:40px;padding:0;font-size:16px}
-.pill--ink{border-color:var(--line);color:var(--ink);background:#fff}
-.pill--ink:hover{border-color:var(--ink)}
-.pill--ink.is-on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.pill--ghost{background:transparent}
 
 /* 후기 구체 */
 .globe{
   display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;
   gap:clamp(20px,4vw,64px);margin-top:clamp(40px,7vh,80px);
 }
-.globe[hidden],.lab[hidden]{display:none}
+.globe[hidden]{display:none}
 .globe__stage{position:relative;width:100%;max-width:560px;aspect-ratio:1;justify-self:center;touch-action:pan-y;cursor:grab}
 .globe__stage.is-dragging{cursor:grabbing}
 .globe__stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -380,31 +376,6 @@ body.nav-on-accent .nav a::after{background:#fff}
 .globe__count{font-family:var(--font-en);font-size:13px;opacity:.8;min-width:54px;text-align:center}
 .globe__hint{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.7;margin-top:22px}
 .reviews.has-globe .quotes{display:none}
-
-/* 에이전트 구성 체험 */
-.lab{margin-top:clamp(40px,7vh,72px);border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:clamp(18px,3vw,36px)}
-.lab__head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
-.lab__head h3{font-weight:700;font-size:clamp(17px,2vw,22px)}
-.lab__head p{font-size:14.5px;color:#4c4c44;margin-top:6px;max-width:560px}
-.lab__btns{display:flex;flex-wrap:wrap;gap:8px}
-.lab__stage{
-  position:relative;height:clamp(360px,46vw,520px);margin-top:18px;border-radius:12px;overflow:hidden;
-  touch-action:pan-y;user-select:none;-webkit-user-select:none;
-  background:radial-gradient(circle,rgba(20,20,15,.11) 1px,transparent 1.2px) 0 0/22px 22px,#F6F6F1;
-}
-.lab__stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.lab__labels{position:absolute;inset:0;pointer-events:none}
-.lab__label{
-  position:absolute;left:0;top:0;white-space:nowrap;
-  font-size:12.5px;font-weight:500;padding:3px 9px;border-radius:999px;
-  background:rgba(255,255,255,.85);color:var(--ink);transition:background .2s,color .2s;
-}
-.lab__label--agent{color:var(--accent);font-weight:700}
-.lab__label.is-selected{background:var(--ink);color:#fff}
-.lab__label.is-done{background:var(--accent);color:#fff}
-.lab__status{font-size:14px;font-weight:500;margin-top:14px}
-.lab.is-done .lab__status{color:var(--accent)}
-.lab__desc{font-size:13.5px;color:var(--gray);margin-top:4px}
 
 /* ═══════════ TOOLS ═══════════ */
 .tools__cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px)}
@@ -524,7 +495,6 @@ body.modal-open{overflow:hidden}
   .story__steps,.board,.reviews__grid{grid-template-columns:1fr}
   .globe{grid-template-columns:1fr}
   .globe__quote{min-height:7.8em}
-  .lab__stage{height:560px}
   .note{--r:0deg !important}
   .acc__head{grid-template-columns:auto 1fr auto}
   .acc__for{grid-column:2;grid-row:2;margin-top:-8px}
