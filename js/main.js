@@ -162,40 +162,101 @@
     });
   }
 
-  /* ───── 수업 방식 보드: 메모를 끌어 옮기기 (마우스 환경에서만) ───── */
+  /* ───── 수업 방식 보드: 메모를 끌어 옮기고, 아래 칸에 담으면 문의 초안이 만들어진다 ───── */
   const board = document.getElementById('board');
-  if (board && finePointer) {
-    board.classList.add('is-live');
-    let top = 1;
-    board.querySelectorAll('.note').forEach(note => {
-      let tx = 0, ty = 0;
-      note.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        const sx = e.clientX - tx, sy = e.clientY - ty;
-        note.classList.add('is-dragging');
-        note.style.zIndex = ++top;          // 마지막에 잡은 메모가 맨 위로
-        note.setPointerCapture(e.pointerId);
-        const b = board.getBoundingClientRect(), n = note.getBoundingClientRect();
-        // 보드 밖으로는 나가지 않게 한다
-        const minX = tx + (b.left - n.left), maxX = tx + (b.right - n.right);
-        const minY = ty + (b.top - n.top), maxY = ty + (b.bottom - n.bottom);
-        const onMove = ev => {
-          tx = Math.min(Math.max(ev.clientX - sx, minX), maxX);
-          ty = Math.min(Math.max(ev.clientY - sy, minY), maxY);
-          note.style.setProperty('--tx', tx + 'px');
-          note.style.setProperty('--ty', ty + 'px');
-        };
-        const onUp = () => {
-          note.classList.remove('is-dragging');
-          note.removeEventListener('pointermove', onMove);
-          note.removeEventListener('pointerup', onUp);
-          note.removeEventListener('pointercancel', onUp);
-        };
-        note.addEventListener('pointermove', onMove);
-        note.addEventListener('pointerup', onUp);
-        note.addEventListener('pointercancel', onUp);
+  const tray = document.getElementById('tray');
+  if (board && tray) {
+    const notes = [...board.querySelectorAll('.note')];
+    const listEl = tray.querySelector('.tray__list');
+    const actions = tray.querySelector('.tray__actions');
+    const countEl = tray.querySelector('.tray__count');
+    const sendEl = document.getElementById('traySend');
+    const copyEl = document.getElementById('trayCopy');
+    const picked = [];                                  // 담은 순서대로
+    const title = n => n.querySelector('h3').textContent.trim();
+
+    function draft() {
+      return ['안녕하세요, 강의 문의드립니다.', '', '관심 있는 수업 방식',
+        ...picked.map(n => '- ' + title(n)), '', '대상 인원: ', '희망 일정: ', '다루고 싶은 주제: '].join('\n');
+    }
+    function render() {
+      listEl.textContent = '';
+      picked.forEach(n => {
+        const li = document.createElement('li');
+        li.append(title(n));
+        const x = document.createElement('button');
+        x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', title(n) + ' 빼기');
+        x.addEventListener('click', () => toggle(n, false));
+        li.append(x); listEl.append(li);
       });
+      notes.forEach(n => { const on = picked.includes(n); n.classList.toggle('is-picked', on); n.setAttribute('aria-pressed', on); });
+      tray.classList.toggle('has-items', picked.length > 0);
+      actions.hidden = !picked.length;
+      countEl.textContent = picked.length ? picked.length + '개 담김' : '';
+      sendEl.href = 'mailto:jeong08203@gmail.com?subject=' + encodeURIComponent('[강의 문의] 수업 방식 관련') + '&body=' + encodeURIComponent(draft());
+      copyEl.textContent = '문의 내용 복사';
+    }
+    function toggle(n, on) {
+      const i = picked.indexOf(n);
+      if (on === undefined) on = i < 0;
+      if (on && i < 0) picked.push(n); else if (!on && i >= 0) picked.splice(i, 1);
+      render();
+    }
+    copyEl.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(draft()); copyEl.textContent = '복사했습니다'; }
+      catch { copyEl.textContent = '복사하지 못했습니다'; }
     });
+
+    notes.forEach(n => {
+      n.tabIndex = 0; n.setAttribute('role', 'button'); n.setAttribute('aria-pressed', 'false');
+      n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(n); } });
+    });
+
+    if (!finePointer) {
+      notes.forEach(n => n.addEventListener('click', () => toggle(n)));   // 터치: 눌러서 담기
+    } else {
+      board.classList.add('is-live');
+      tray.querySelector('.tray__guide').textContent = '관심 있는 수업 방식을 여기로 끌어다 놓으세요. 메모를 눌러도 담깁니다.';
+      let top = 1;
+      const overTray = ev => { const r = tray.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; };
+      notes.forEach(note => {
+        let tx = 0, ty = 0;
+        const setPos = () => { note.style.setProperty('--tx', tx + 'px'); note.style.setProperty('--ty', ty + 'px'); };
+        note.addEventListener('pointerdown', e => {
+          if (e.button) return;
+          e.preventDefault();
+          const sx = e.clientX - tx, sy = e.clientY - ty, x0 = e.clientX, y0 = e.clientY;
+          let moved = false;
+          note.style.zIndex = ++top;          // 마지막에 잡은 메모가 맨 위로
+          note.setPointerCapture(e.pointerId);
+          const b = board.getBoundingClientRect(), n = note.getBoundingClientRect();
+          // 보드 밖으로는 나가지 않게 한다
+          const minX = tx + (b.left - n.left), maxX = tx + (b.right - n.right);
+          const minY = ty + (b.top - n.top), maxY = ty + (b.bottom - n.bottom);
+          const onMove = ev => {
+            if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return;
+            moved = true; note.classList.add('is-dragging');
+            tx = Math.min(Math.max(ev.clientX - sx, minX), maxX);
+            ty = Math.min(Math.max(ev.clientY - sy, minY), maxY);
+            setPos();
+            tray.classList.toggle('is-over', overTray(ev));
+          };
+          const onUp = ev => {
+            note.classList.remove('is-dragging'); tray.classList.remove('is-over');
+            note.removeEventListener('pointermove', onMove);
+            note.removeEventListener('pointerup', onUp);
+            note.removeEventListener('pointercancel', onUp);
+            if (ev.type !== 'pointerup') return;
+            if (!moved) toggle(note);                              // 그냥 누르면 담기/빼기
+            else if (overTray(ev)) { tx = ty = 0; setPos(); toggle(note, true); }   // 칸에 놓으면 담고 제자리로
+          };
+          note.addEventListener('pointermove', onMove);
+          note.addEventListener('pointerup', onUp);
+          note.addEventListener('pointercancel', onUp);
+        });
+      });
+    }
+    render();
   }
 
   /* ───── 후기 띠: 끊김 없이 흐르도록 한 벌 더 붙인다 ───── */

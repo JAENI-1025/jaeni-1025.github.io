@@ -177,7 +177,7 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 .board{
   position:relative;display:grid;grid-template-columns:repeat(2,1fr);
   gap:clamp(16px,2.6vw,32px);
-  padding:clamp(22px,4vw,48px) clamp(16px,3vw,40px) clamp(48px,6vw,64px);
+  padding:clamp(22px,4vw,48px) clamp(16px,3vw,40px) clamp(20px,3vw,36px);
   border-radius:var(--radius);
   background:
     radial-gradient(circle,rgba(20,20,15,.13) 1px,transparent 1.2px) 0 0/22px 22px,
@@ -203,11 +203,50 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
   box-shadow:0 26px 50px rgba(20,20,15,.26);
   transform:translate(var(--tx,0px),var(--ty,0px)) rotate(0deg) scale(1.03);
 }
-.board__hint{
-  position:absolute;left:clamp(16px,3vw,40px);bottom:16px;
-  font-size:12px;color:var(--gray);display:none;align-items:center;gap:6px;
+.note.is-picked{outline:3px solid var(--accent);outline-offset:3px}
+.note--accent.is-picked{outline-color:var(--ink)}
+.note.is-picked::after{
+  content:"담김 ✓";position:absolute;top:12px;right:12px;
+  font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;
+  background:var(--accent);color:#fff;
 }
-.board.is-live .board__hint{display:flex}
+.note--accent.is-picked::after{background:#fff;color:var(--accent)}
+.note:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.board .note{cursor:pointer}
+
+/* 담는 칸 */
+.tray{
+  grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;
+  min-height:76px;padding:16px clamp(16px,2.4vw,24px);
+  border:2px dashed rgba(20,20,15,.28);border-radius:14px;background:rgba(255,255,255,.55);
+  transition:border-color .2s,background .2s,transform .2s;
+}
+.tray.is-over{border-color:var(--accent);background:#fff;transform:scale(1.01)}
+.tray.has-items{border-style:solid;border-color:var(--accent);background:#fff}
+.tray__empty{display:flex;align-items:center;gap:6px;font-size:14px;color:#4c4c44}
+.tray.has-items .tray__empty{display:none}
+.tray__list{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.tray__list li{
+  display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;
+  padding:6px 6px 6px 14px;border-radius:999px;background:var(--accent);color:#fff;
+  animation:tray-in .3s cubic-bezier(.22,1,.36,1);
+}
+.tray__list button{
+  width:22px;height:22px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;
+  font-size:14px;line-height:1;cursor:pointer;
+}
+.tray__list button:hover{background:rgba(255,255,255,.4)}
+@keyframes tray-in{from{opacity:0;transform:translateY(8px) scale(.94)}}
+.tray__actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-left:auto}
+.tray__actions[hidden]{display:none}
+.tray__count{font-size:13px;color:var(--gray);margin-right:4px}
+.tray__btn{
+  font:inherit;font-size:13.5px;font-weight:500;padding:9px 16px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;
+  transition:border-color .2s,transform .2s,background .2s;
+}
+.tray__btn:hover{border-color:var(--ink);transform:translateY(-2px)}
+.tray__btn--primary{background:var(--ink);color:#fff;border-color:var(--ink)}
 
 /* ═══════════ PROGRAMS ═══════════ */
 /* 눌러서 펼치는 목록 — 한 번에 하나만 열린다 */
@@ -496,6 +535,7 @@ body.modal-open{overflow:hidden}
   .globe{grid-template-columns:1fr}
   .globe__quote{min-height:7.8em}
   .note{--r:0deg !important}
+  .tray__actions{margin-left:0;width:100%}
   .acc__head{grid-template-columns:auto 1fr auto}
   .acc__for{grid-column:2;grid-row:2;margin-top:-8px}
   .acc__icon{grid-column:3;grid-row:1}
