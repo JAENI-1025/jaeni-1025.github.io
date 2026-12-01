@@ -203,8 +203,6 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
   box-shadow:0 26px 50px rgba(20,20,15,.26);
   transform:translate(var(--tx,0px),var(--ty,0px)) rotate(0deg) scale(1.03);
 }
-.note.is-picked{outline:3px solid var(--accent);outline-offset:3px}
-.note--accent.is-picked{outline-color:var(--ink)}
 .note.is-picked::after{
   content:"담김 ✓";position:absolute;top:12px;right:12px;
   font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;
@@ -218,12 +216,11 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 .tray{
   grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;
   min-height:76px;padding:16px clamp(16px,2.4vw,24px);
-  border:2px dashed rgba(20,20,15,.28);border-radius:14px;background:rgba(255,255,255,.55);
-  transition:border-color .2s,background .2s,transform .2s;
+  border-radius:14px;background:#DDE1FF;
+  transition:background .2s,transform .2s;
 }
-.tray.is-over{border-color:var(--accent);background:#fff;transform:scale(1.01)}
-.tray.has-items{border-style:solid;border-color:var(--accent);background:#fff}
-.tray__empty{display:flex;align-items:center;gap:6px;font-size:14px;color:#4c4c44}
+.tray.is-over{background:#C3CAFF;transform:scale(1.01)}
+.tray__empty{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--accent)}
 .tray.has-items .tray__empty{display:none}
 .tray__list{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
 .tray__list li{
@@ -239,10 +236,10 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 @keyframes tray-in{from{opacity:0;transform:translateY(8px) scale(.94)}}
 .tray__actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-left:auto}
 .tray__actions[hidden]{display:none}
-.tray__count{font-size:13px;color:var(--gray);margin-right:4px}
+.tray__count{font-size:13px;font-weight:500;color:var(--accent);margin-right:4px}
 .tray__btn{
   font:inherit;font-size:13.5px;font-weight:500;padding:9px 16px;border-radius:999px;cursor:pointer;
-  border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;
+  border:1px solid transparent;background:#fff;color:var(--ink);text-decoration:none;
   transition:border-color .2s,transform .2s,background .2s;
 }
 .tray__btn:hover{border-color:var(--ink);transform:translateY(-2px)}
