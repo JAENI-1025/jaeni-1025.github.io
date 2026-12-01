@@ -271,11 +271,13 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 .cart__go{display:block;text-align:center;margin-top:18px}
 
 /* CONTACT의 문의 양식 */
-.inq,.inq__done{
+.inq,.inq__done,.inq__review{
   max-width:680px;margin:0 auto clamp(32px,6vh,56px);padding:clamp(20px,3.4vw,36px);
   border-radius:var(--radius);background:#fff;text-align:left;box-shadow:0 14px 40px rgba(20,20,15,.08);
 }
-.inq__done[hidden]{display:none}
+.inq[hidden],.inq__done[hidden],.inq__review[hidden]{display:none}
+.inq__review-title{font-weight:700;font-size:clamp(17px,2vw,20px);margin-bottom:14px;outline:none}
+.inq__review-body{font:inherit;font-size:14.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;padding:clamp(16px,2.4vw,22px);border-radius:14px;background:#DDE1FF}
 .inq__done{text-align:center}
 .inq__done-title{font-weight:700;font-size:clamp(18px,2.2vw,22px);color:var(--accent);margin-bottom:8px}
 .basket{margin-bottom:22px;padding:clamp(16px,2.4vw,22px);border-radius:14px;background:#DDE1FF}
@@ -296,9 +298,9 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 .inq__consent{display:flex;align-items:flex-start;gap:9px;margin-top:18px;font-size:12.5px;color:#4c4c44;line-height:1.6;cursor:pointer}
 .inq__consent input{flex:none;width:17px;height:17px;margin-top:2px;accent-color:var(--accent)}
 .inq__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.inq .tray__btn{font-size:14.5px;padding:12px 22px}
-.inq .inq__copy{background:#F3F3EC}
-.inq .tray__btn:disabled{opacity:.55;cursor:default;transform:none}
+.inq .tray__btn,.inq__review .tray__btn{font-size:14.5px;padding:12px 22px}
+.inq .inq__copy,.inq__review .inq__copy{background:#F3F3EC}
+.inq .tray__btn:disabled,.inq__review .tray__btn:disabled{opacity:.55;cursor:default;transform:none}
 .inq__status{font-size:13.5px;font-weight:500;margin-top:12px;min-height:1.4em}
 .inq__status.is-error{color:var(--wrong)}
 

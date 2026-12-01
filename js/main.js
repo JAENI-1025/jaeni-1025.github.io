@@ -202,7 +202,6 @@
     const copyEl = document.getElementById('basketCopy');
     const form = document.getElementById('inquiry');
     const statusEl = document.getElementById('inquiryStatus');
-    const sendBtn = document.getElementById('inquirySend');
     const API = 'https://jrsgvjtgryyqpjqrvzow.supabase.co/rest/v1/portfolio_inquiries';
     const API_KEY = 'sb_publishable_IiMHvPKvMlgZ2JYbNzoB-Q_A-AwJyh8';   // 공개용 키. 이 표에는 쓰기만 허용돼 있다
 
@@ -282,9 +281,15 @@
     copyEl.addEventListener('click', async () => {
       copyEl.textContent = await copyText(draft()) ? '복사했습니다' : '복사하지 못했습니다';
     });
-    function say(msg, error) { statusEl.textContent = msg; statusEl.classList.toggle('is-error', !!error); }
-    form.addEventListener('input', () => { say(''); copyEl.textContent = '문의 내용 복사'; });
-    form.addEventListener('submit', async e => {
+    const reviewEl = document.getElementById('inquiryReview');
+    const reviewStatus = document.getElementById('reviewStatus');
+    const confirmBtn = document.getElementById('inquiryConfirm');
+    function say(el, msg, error) { el.textContent = msg; el.classList.toggle('is-error', !!error); }
+    form.addEventListener('input', () => { say(statusEl, ''); copyEl.textContent = '문의 내용 복사'; });
+
+    // 1단계: 입력 확인 → 2단계: 내용을 다시 보여 주고 '이대로 보내기'를 눌러야 전송된다
+    let pending = null;
+    form.addEventListener('submit', e => {
       e.preventDefault();
       const f = form.elements;
       if (f.website.value) return;                       // 자동 입력 프로그램이 채우는 숨은 칸
@@ -293,24 +298,42 @@
         message: f.message.value.trim(), consent: f.consent.checked,
         programs: of('program').map(it => it.title), methods: of('method').map(it => it.title),
       };
-      if (!row.name) { say('이름을 적어 주세요.', true); f.name.focus(); return; }
-      if (row.contact.length < 3) { say('회신받을 이메일이나 전화번호를 적어 주세요.', true); f.contact.focus(); return; }
-      if (!row.message && !picked.length) { say('문의 내용을 적거나 과정·수업 방식을 담아 주세요.', true); f.message.focus(); return; }
-      if (!row.consent) { say('개인정보 수집·이용에 동의해 주세요.', true); f.consent.focus(); return; }
-      sendBtn.disabled = true; say('보내는 중입니다…');
+      if (!row.name) { say(statusEl, '이름을 적어 주세요.', true); f.name.focus(); return; }
+      if (row.contact.length < 3) { say(statusEl, '회신받을 이메일이나 전화번호를 적어 주세요.', true); f.contact.focus(); return; }
+      if (!row.message && !picked.length) { say(statusEl, '문의 내용을 적거나 과정·수업 방식을 담아 주세요.', true); f.message.focus(); return; }
+      if (!row.consent) { say(statusEl, '개인정보 수집·이용에 동의해 주세요.', true); f.consent.focus(); return; }
+      pending = row;
+      const lines = [];
+      if (row.programs.length) lines.push('관심 있는 과정', ...row.programs.map(t => '- ' + t), '');
+      if (row.methods.length) lines.push('관심 있는 수업 방식', ...row.methods.map(t => '- ' + t), '');
+      lines.push('보내는 사람: ' + [row.org, row.name].filter(Boolean).join(' '), '연락처: ' + row.contact);
+      if (row.message) lines.push('', row.message);
+      reviewEl.querySelector('.inq__review-body').textContent = lines.join('\n');
+      say(statusEl, ''); say(reviewStatus, '');
+      form.hidden = true; reviewEl.hidden = false;
+      reviewEl.querySelector('.inq__review-title').focus({ preventScroll: true });
+      reviewEl.scrollIntoView({ block: 'nearest' });
+    });
+    document.getElementById('inquiryBack').addEventListener('click', () => {
+      pending = null; reviewEl.hidden = true; form.hidden = false;
+    });
+    confirmBtn.addEventListener('click', async () => {
+      if (!pending) return;
+      confirmBtn.disabled = true; say(reviewStatus, '보내는 중입니다…');
       try {
         const res = await fetch(API, {
           method: 'POST',
           headers: { apikey: API_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-          body: JSON.stringify(row),
+          body: JSON.stringify(pending),
         });
         if (!res.ok) throw new Error(res.status);
-        form.hidden = true;
+        pending = null;
+        reviewEl.hidden = true;
         document.getElementById('inquiryDone').hidden = false;
         picked.length = 0; render();
       } catch {
-        say('전송하지 못했습니다. 잠시 뒤 다시 시도하시거나 아래 메일·전화로 연락해 주세요.', true);
-      } finally { sendBtn.disabled = false; }
+        say(reviewStatus, '전송하지 못했습니다. 잠시 뒤 다시 시도하시거나 아래 메일·전화로 연락해 주세요.', true);
+      } finally { confirmBtn.disabled = false; }
     });
     addBtns.forEach(b => b.addEventListener('click', () => toggle(itemOf(b))));
     cartBtn.addEventListener('click', () => setCart(cartPanel.hidden));
