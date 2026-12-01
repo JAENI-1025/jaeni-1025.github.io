@@ -270,13 +270,37 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 .cart__title{font-weight:700;font-size:16px;margin-bottom:14px}
 .cart__go{display:block;text-align:center;margin-top:18px}
 
-/* CONTACT의 담은 내용 */
-.basket{
-  max-width:640px;margin:0 auto clamp(28px,5vh,44px);padding:clamp(18px,3vw,28px);
-  border-radius:var(--radius);background:#DDE1FF;text-align:left;
+/* CONTACT의 문의 양식 */
+.inq,.inq__done{
+  max-width:680px;margin:0 auto clamp(32px,6vh,56px);padding:clamp(20px,3.4vw,36px);
+  border-radius:var(--radius);background:#fff;text-align:left;box-shadow:0 14px 40px rgba(20,20,15,.08);
 }
-.basket__title{font-weight:700;font-size:16px;margin-bottom:14px}
-.basket__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.inq__done[hidden]{display:none}
+.inq__done{text-align:center}
+.inq__done-title{font-weight:700;font-size:clamp(18px,2.2vw,22px);color:var(--accent);margin-bottom:8px}
+.basket{margin-bottom:22px;padding:clamp(16px,2.4vw,22px);border-radius:14px;background:#DDE1FF}
+.basket__title{font-weight:700;font-size:15px;margin-bottom:12px}
+.inq__grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.inq__field{display:block}
+.inq__field--wide{grid-column:1/-1}
+.inq__field span{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+.inq__field b{color:var(--accent)}
+.inq__field input,.inq__field textarea{
+  width:100%;font:inherit;font-size:15px;color:var(--ink);
+  padding:12px 14px;border:0;border-radius:10px;background:#F3F3EC;resize:vertical;
+  transition:background .2s,box-shadow .2s;
+}
+.inq__field input:focus,.inq__field textarea:focus{outline:none;background:#fff;box-shadow:0 0 0 2px var(--accent)}
+.inq__field ::placeholder{color:var(--gray)}
+.inq__hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.inq__consent{display:flex;align-items:flex-start;gap:9px;margin-top:18px;font-size:12.5px;color:#4c4c44;line-height:1.6;cursor:pointer}
+.inq__consent input{flex:none;width:17px;height:17px;margin-top:2px;accent-color:var(--accent)}
+.inq__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.inq .tray__btn{font-size:14.5px;padding:12px 22px}
+.inq .inq__copy{background:#F3F3EC}
+.inq .tray__btn:disabled{opacity:.55;cursor:default;transform:none}
+.inq__status{font-size:13.5px;font-weight:500;margin-top:12px;min-height:1.4em}
+.inq__status.is-error{color:var(--wrong)}
 
 /* ═══════════ PROGRAMS ═══════════ */
 /* 눌러서 펼치는 목록 — 한 번에 하나만 열린다 */
@@ -575,6 +599,7 @@ body.modal-open{overflow:hidden}
   .globe{grid-template-columns:1fr}
   .globe__quote{min-height:7.8em}
   .note{--r:0deg !important}
+  .inq__grid{grid-template-columns:1fr}
   .tray__actions{margin-left:0;width:100%}
   .acc__head{grid-template-columns:auto 1fr auto}
   .acc__for{grid-column:2;grid-row:2;margin-top:-8px}
