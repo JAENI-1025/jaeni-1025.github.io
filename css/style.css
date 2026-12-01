@@ -302,6 +302,10 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 .inq__grid > *{min-width:0}
 .inq__dates input{flex:1;min-width:0;width:0}
 .inq__dates i{font-style:normal;color:var(--gray)}
+.inq__dates input:disabled{opacity:.45}
+.inq__field .inq__tbd{display:inline-flex;align-items:center;gap:7px;margin-top:10px;cursor:pointer}
+.inq__field .inq__tbd span{display:inline;margin:0;font-size:13px;font-weight:500;color:#4c4c44}
+.inq__field .inq__tbd input{width:16px;height:16px;padding:0;accent-color:var(--accent)}
 .inq__hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .inq__consent{display:flex;align-items:flex-start;gap:9px;margin-top:18px;font-size:12.5px;color:#4c4c44;line-height:1.6;cursor:pointer}
 .inq__consent input{flex:none;width:17px;height:17px;margin-top:2px;accent-color:var(--accent)}
