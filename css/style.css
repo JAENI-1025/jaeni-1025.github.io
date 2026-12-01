@@ -298,6 +298,10 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 }
 .inq__field input:focus,.inq__field textarea:focus{outline:none;background:#fff;box-shadow:0 0 0 2px var(--accent)}
 .inq__field ::placeholder{color:var(--gray)}
+.inq__dates{display:flex;align-items:center;gap:10px}
+.inq__grid > *{min-width:0}
+.inq__dates input{flex:1;min-width:0;width:0}
+.inq__dates i{font-style:normal;color:var(--gray)}
 .inq__hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .inq__consent{display:flex;align-items:flex-start;gap:9px;margin-top:18px;font-size:12.5px;color:#4c4c44;line-height:1.6;cursor:pointer}
 .inq__consent input{flex:none;width:17px;height:17px;margin-top:2px;accent-color:var(--accent)}
@@ -541,7 +545,7 @@ body.nav-on-accent .nav a::after{background:#fff}
   margin-bottom:clamp(28px,5vh,48px);
 }
 .contact__period{color:var(--accent)}
-.contact__lead{font-size:clamp(14.5px,1.6vw,17px);margin:calc(clamp(28px,5vh,48px) * -.4) auto clamp(28px,5vh,44px);max-width:600px}
+.contact__lead{font-size:clamp(14.5px,1.6vw,17px);margin:calc(clamp(28px,5vh,48px) * -.4) auto clamp(28px,5vh,44px);max-width:680px}
 .contact__links{
   display:flex;flex-wrap:wrap;justify-content:center;
   gap:clamp(14px,2.5vw,24px) clamp(28px,5vw,56px);
@@ -606,6 +610,8 @@ body.modal-open{overflow:hidden}
   .globe__quote{min-height:7.8em}
   .note{--r:0deg !important}
   .inq__grid{grid-template-columns:1fr}
+  .inq__dates{gap:6px}
+  .inq__dates input{padding:12px 8px;font-size:14px}
   .tray__actions{margin-left:0;width:100%}
   .acc__head{grid-template-columns:auto 1fr auto}
   .acc__for{grid-column:2;grid-row:2;margin-top:-8px}

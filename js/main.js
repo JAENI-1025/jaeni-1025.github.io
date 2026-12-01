@@ -205,6 +205,8 @@
     const API = 'https://jrsgvjtgryyqpjqrvzow.supabase.co/rest/v1/portfolio_inquiries';
     const API_KEY = 'sb_publishable_IiMHvPKvMlgZ2JYbNzoB-Q_A-AwJyh8';   // 공개용 키. 이 표에는 쓰기만 허용돼 있다
 
+    const ymd = d => { const [y, m, dd] = d.split('-'); return `${y}년 ${+m}월 ${+dd}일`; };
+    const period = (a, b) => a === b ? ymd(a) : ymd(a) + ' ~ ' + ymd(b);
     function draft() {
       const lines = ['안녕하세요, 협업 제안드립니다.', ''];
       KINDS.forEach(([kind, , heading]) => {
@@ -214,6 +216,7 @@
       const f = form.elements;
       const who = [f.org.value.trim(), f.name.value.trim()].filter(Boolean).join(' ');
       if (who) lines.push('보내는 사람: ' + who);
+      if (f.date_from.value && f.date_to.value) lines.push('교육 일정: ' + period(f.date_from.value, f.date_to.value));
       if (f.contact.value.trim()) lines.push('연락처: ' + f.contact.value.trim());
       lines.push('', f.message.value.trim() || '대상 인원: \n희망 일정: \n다루고 싶은 주제: ');
       return lines.join('\n');
@@ -285,6 +288,11 @@
     const reviewStatus = document.getElementById('reviewStatus');
     const confirmBtn = document.getElementById('inquiryConfirm');
     function say(el, msg, error) { el.textContent = msg; el.classList.toggle('is-error', !!error); }
+    form.elements.date_from.addEventListener('change', e => {
+      const to = form.elements.date_to;
+      to.min = e.target.value;
+      if (!to.value || to.value < e.target.value) to.value = e.target.value;
+    });
     form.addEventListener('input', () => { say(statusEl, ''); copyEl.textContent = '제안 내용 복사'; });
 
     // 1단계: 입력 확인 → 2단계: 내용을 다시 보여 주고 '이대로 보내기'를 눌러야 전송된다
@@ -295,18 +303,22 @@
       if (f.website.value) return;                       // 자동 입력 프로그램이 채우는 숨은 칸
       const row = {
         org: f.org.value.trim(), name: f.name.value.trim(), contact: f.contact.value.trim(),
+        date_from: f.date_from.value, date_to: f.date_to.value,
         message: f.message.value.trim(), consent: f.consent.checked,
         programs: of('program').map(it => it.title), methods: of('method').map(it => it.title),
       };
-      if (!row.name) { say(statusEl, '이름을 적어 주세요.', true); f.name.focus(); return; }
+      if (!row.org) { say(statusEl, '소속을 적어 주세요.', true); f.org.focus(); return; }
       if (row.contact.length < 3) { say(statusEl, '회신받을 이메일이나 전화번호를 적어 주세요.', true); f.contact.focus(); return; }
+      if (!row.date_from) { say(statusEl, '교육 시작일을 골라 주세요.', true); f.date_from.focus(); return; }
+      if (!row.date_to) { say(statusEl, '교육 종료일을 골라 주세요.', true); f.date_to.focus(); return; }
+      if (row.date_to < row.date_from) { say(statusEl, '종료일이 시작일보다 빠릅니다.', true); f.date_to.focus(); return; }
       if (!row.message && !picked.length) { say(statusEl, '제안 내용을 적거나 과정·수업 방식을 담아 주세요.', true); f.message.focus(); return; }
       if (!row.consent) { say(statusEl, '개인정보 수집·이용에 동의해 주세요.', true); f.consent.focus(); return; }
       pending = row;
       const lines = [];
       if (row.programs.length) lines.push('관심 있는 과정', ...row.programs.map(t => '- ' + t), '');
       if (row.methods.length) lines.push('관심 있는 수업 방식', ...row.methods.map(t => '- ' + t), '');
-      lines.push('보내는 사람: ' + [row.org, row.name].filter(Boolean).join(' '), '연락처: ' + row.contact);
+      lines.push('보내는 사람: ' + [row.org, row.name].filter(Boolean).join(' '), '연락처: ' + row.contact, '교육 일정: ' + period(row.date_from, row.date_to));
       if (row.message) lines.push('', row.message);
       reviewEl.querySelector('.inq__review-body').textContent = lines.join('\n');
       say(statusEl, ''); say(reviewStatus, '');
