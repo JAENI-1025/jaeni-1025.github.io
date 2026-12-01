@@ -302,9 +302,11 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 .acc__panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.22,1,.36,1)}
 .acc__item.is-open .acc__panel{grid-template-rows:1fr}
 .acc__inner{overflow:hidden;min-height:0}
+.acc__row{display:flex;align-items:center;gap:clamp(10px,1.6vw,20px)}
+.acc__row .acc__head{flex:1;min-width:0}
 .acc__add{
-  font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;
-  margin:-8px 0 28px clamp(27px,4vw,45px);padding:9px 18px;border-radius:999px;
+  flex:none;font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;
+  padding:8px 16px;border-radius:999px;
   border:1px solid var(--accent);background:transparent;color:var(--accent);
   transition:background .2s,color .2s,transform .2s;
 }

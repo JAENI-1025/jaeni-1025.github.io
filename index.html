@@ -6,7 +6,7 @@
 <title>정재윤 — 기업 AX 교육 강사</title>
 <meta name="description" content="기업 AX 교육 강사 정재윤. 처음 접하는 사람의 눈높이에서 AI Agent와 업무 자동화를 가르칩니다. 수강생 만족도 4.76/5.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%232F45FF'/></svg>">
-<link rel="stylesheet" href="css/style.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=15">
 </head>
 <body>
 
@@ -245,12 +245,15 @@
     <p class="section-lead reveal">과정마다 대상과 업무에 맞춰 시간·난이도·실습 주제를 조정해 설계합니다.</p>
     <div class="acc reveal" id="programAcc">
       <div class="acc__item is-open">
-        <button class="acc__head" type="button" aria-expanded="true" data-hover>
-          <span class="acc__num">01</span>
-          <span class="acc__title">AI Agent 실무 과정</span>
-          <span class="acc__for">실무자 · AX 담당자</span>
-          <span class="acc__icon" aria-hidden="true"></span>
-        </button>
+        <div class="acc__row">
+          <button class="acc__head" type="button" aria-expanded="true" data-hover>
+            <span class="acc__num">01</span>
+            <span class="acc__title">AI Agent 실무 과정</span>
+            <span class="acc__for">실무자 · AX 담당자</span>
+            <span class="acc__icon" aria-hidden="true"></span>
+          </button>
+          <button class="acc__add" type="button" data-program="AI Agent 실무 과정" aria-pressed="false" aria-label="AI Agent 실무 과정 문의함에 담기" data-hover>담기</button>
+        </div>
         <div class="acc__panel"><div class="acc__inner">
           <p>업무 흐름을 분석해 AI Agent로 구현하기까지, 각자의 업무를 주제로 한 실습 중심으로 진행합니다.</p>
           <ul>
@@ -259,16 +262,18 @@
             <li>상황에 맞는 에이전트 구성 (싱글·멀티)</li>
             <li>결과물 발표와 피드백</li>
           </ul>
-          <button class="acc__add" type="button" data-program="AI Agent 실무 과정" aria-pressed="false" data-hover>이 과정 담기</button>
         </div></div>
       </div>
       <div class="acc__item">
-        <button class="acc__head" type="button" aria-expanded="false" data-hover>
-          <span class="acc__num">02</span>
-          <span class="acc__title">직무 맞춤형 AI 활용 과정</span>
-          <span class="acc__for">기획 · 디자인 · 마케팅 직군</span>
-          <span class="acc__icon" aria-hidden="true"></span>
-        </button>
+        <div class="acc__row">
+          <button class="acc__head" type="button" aria-expanded="false" data-hover>
+            <span class="acc__num">02</span>
+            <span class="acc__title">직무 맞춤형 AI 활용 과정</span>
+            <span class="acc__for">기획 · 디자인 · 마케팅 직군</span>
+            <span class="acc__icon" aria-hidden="true"></span>
+          </button>
+          <button class="acc__add" type="button" data-program="직무 맞춤형 AI 활용 과정" aria-pressed="false" aria-label="직무 맞춤형 AI 활용 과정 문의함에 담기" data-hover>담기</button>
+        </div>
         <div class="acc__panel"><div class="acc__inner">
           <p>직무 특성에 맞는 사례를 골라, 기획부터 결과물 제작까지의 과정을 AI와 함께 진행합니다.</p>
           <ul>
@@ -277,16 +282,18 @@
             <li>웹페이지 구현</li>
             <li>인터랙션 적용과 최종 점검</li>
           </ul>
-          <button class="acc__add" type="button" data-program="직무 맞춤형 AI 활용 과정" aria-pressed="false" data-hover>이 과정 담기</button>
         </div></div>
       </div>
       <div class="acc__item">
-        <button class="acc__head" type="button" aria-expanded="false" data-hover>
-          <span class="acc__num">03</span>
-          <span class="acc__title">생성형 AI 입문 과정</span>
-          <span class="acc__for">전 직원 · 비전공자</span>
-          <span class="acc__icon" aria-hidden="true"></span>
-        </button>
+        <div class="acc__row">
+          <button class="acc__head" type="button" aria-expanded="false" data-hover>
+            <span class="acc__num">03</span>
+            <span class="acc__title">생성형 AI 입문 과정</span>
+            <span class="acc__for">전 직원 · 비전공자</span>
+            <span class="acc__icon" aria-hidden="true"></span>
+          </button>
+          <button class="acc__add" type="button" data-program="생성형 AI 입문 과정" aria-pressed="false" aria-label="생성형 AI 입문 과정 문의함에 담기" data-hover>담기</button>
+        </div>
         <div class="acc__panel"><div class="acc__inner">
           <p>AI가 낯선 구성원도 끝까지 따라올 수 있도록, 기본 개념부터 단계별 실습으로 진행합니다.</p>
           <ul>
@@ -295,7 +302,6 @@
             <li>반복 업무 자동화 기초</li>
             <li>내 업무 적용 실습</li>
           </ul>
-          <button class="acc__add" type="button" data-program="생성형 AI 입문 과정" aria-pressed="false" data-hover>이 과정 담기</button>
         </div></div>
       </div>
     </div>
@@ -473,7 +479,7 @@
   </div>
   <button class="cart__btn" id="cartBtn" type="button" aria-expanded="false" aria-controls="cartPanel" data-hover>문의함 <span class="cart__count">0</span></button>
 </div>
-<script src="js/main.js?v=14"></script>
-<script src="js/scenes.js?v=14"></script>
+<script src="js/main.js?v=15"></script>
+<script src="js/scenes.js?v=15"></script>
 </body>
 </html>

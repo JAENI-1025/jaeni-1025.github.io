@@ -162,6 +162,20 @@
     });
   }
 
+  // 클립보드 API가 막힌 환경에서는 숨긴 입력창을 선택해 복사한다
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    ta.remove();
+    return ok;
+  }
+
   /* ───── 문의함: 수업 방식(CLASS 메모)과 과정(PROGRAMS)을 담아 CONTACT에서 확정한다 ───── */
   const board = document.getElementById('board');
   const tray = document.getElementById('tray');
@@ -227,7 +241,7 @@
         const on = picked.includes(it);
         it.el.setAttribute('aria-pressed', on);
         if (it.kind === 'method') it.el.classList.toggle('is-picked', on);
-        else { it.el.classList.toggle('is-on', on); it.el.textContent = on ? '담김 ✓' : '이 과정 담기'; }
+        else { it.el.classList.toggle('is-on', on); it.el.textContent = on ? '담김 ✓' : '담기'; }
       });
       const methods = of('method');
       trayList.textContent = '';
@@ -258,8 +272,7 @@
     }
 
     copyEl.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(draft()); copyEl.textContent = '복사했습니다'; }
-      catch { copyEl.textContent = '복사하지 못했습니다'; }
+      copyEl.textContent = await copyText(draft()) ? '복사했습니다' : '복사하지 못했습니다';
     });
     addBtns.forEach(b => b.addEventListener('click', () => toggle(itemOf(b))));
     cartBtn.addEventListener('click', () => setCart(cartPanel.hidden));
