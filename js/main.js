@@ -176,7 +176,7 @@
     return ok;
   }
 
-  /* ───── 문의함: 수업 방식(CLASS 메모)과 과정(PROGRAMS)을 담아 CONTACT에서 확정한다 ───── */
+  /* ───── 제안함: 수업 방식(CLASS 메모)과 과정(PROGRAMS)을 담아 CONTACT에서 확정한다 ───── */
   const board = document.getElementById('board');
   const tray = document.getElementById('tray');
   const cart = document.getElementById('cart');
@@ -206,7 +206,7 @@
     const API_KEY = 'sb_publishable_IiMHvPKvMlgZ2JYbNzoB-Q_A-AwJyh8';   // 공개용 키. 이 표에는 쓰기만 허용돼 있다
 
     function draft() {
-      const lines = ['안녕하세요, 강의 문의드립니다.', ''];
+      const lines = ['안녕하세요, 협업 제안드립니다.', ''];
       KINDS.forEach(([kind, , heading]) => {
         const list = of(kind);
         if (list.length) lines.push(heading, ...list.map(it => '- ' + it.title), '');
@@ -266,7 +266,7 @@
 
       basketEl.hidden = !n;
       fillGroups(basketEl.querySelector('.basket__groups'));
-      copyEl.textContent = '문의 내용 복사';
+      copyEl.textContent = '제안 내용 복사';
     }
     function toggle(it, on) {
       const i = picked.indexOf(it);
@@ -285,7 +285,7 @@
     const reviewStatus = document.getElementById('reviewStatus');
     const confirmBtn = document.getElementById('inquiryConfirm');
     function say(el, msg, error) { el.textContent = msg; el.classList.toggle('is-error', !!error); }
-    form.addEventListener('input', () => { say(statusEl, ''); copyEl.textContent = '문의 내용 복사'; });
+    form.addEventListener('input', () => { say(statusEl, ''); copyEl.textContent = '제안 내용 복사'; });
 
     // 1단계: 입력 확인 → 2단계: 내용을 다시 보여 주고 '이대로 보내기'를 눌러야 전송된다
     let pending = null;
@@ -300,7 +300,7 @@
       };
       if (!row.name) { say(statusEl, '이름을 적어 주세요.', true); f.name.focus(); return; }
       if (row.contact.length < 3) { say(statusEl, '회신받을 이메일이나 전화번호를 적어 주세요.', true); f.contact.focus(); return; }
-      if (!row.message && !picked.length) { say(statusEl, '문의 내용을 적거나 과정·수업 방식을 담아 주세요.', true); f.message.focus(); return; }
+      if (!row.message && !picked.length) { say(statusEl, '제안 내용을 적거나 과정·수업 방식을 담아 주세요.', true); f.message.focus(); return; }
       if (!row.consent) { say(statusEl, '개인정보 수집·이용에 동의해 주세요.', true); f.consent.focus(); return; }
       pending = row;
       const lines = [];
@@ -341,7 +341,7 @@
     cart.querySelector('.cart__go').addEventListener('click', () => setCart(false));
     document.addEventListener('click', e => { if (!cartPanel.hidden && !cart.contains(e.target)) setCart(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') setCart(false); });
-    // CONTACT에 들어오면 같은 내용이 화면에 있으므로 떠 있는 문의함은 숨긴다
+    // CONTACT에 들어오면 같은 내용이 화면에 있으므로 떠 있는 제안함은 숨긴다
     const contactEl = document.getElementById('contact');
     if (contactEl) new IntersectionObserver(es => {
       cart.classList.toggle('is-away', es[0].isIntersecting);

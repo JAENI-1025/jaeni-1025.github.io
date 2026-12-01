@@ -537,7 +537,7 @@ body.nav-on-accent .nav a::after{background:#fff}
   margin-bottom:clamp(28px,5vh,48px);
 }
 .contact__period{color:var(--accent)}
-.contact__lead{font-size:clamp(14.5px,1.6vw,17px);margin:calc(clamp(28px,5vh,48px) * -.4) auto clamp(28px,5vh,44px);max-width:520px}
+.contact__lead{font-size:clamp(14.5px,1.6vw,17px);margin:calc(clamp(28px,5vh,48px) * -.4) auto clamp(28px,5vh,44px);max-width:600px}
 .contact__links{
   display:flex;flex-wrap:wrap;justify-content:center;
   gap:clamp(14px,2.5vw,24px) clamp(28px,5vw,56px);
