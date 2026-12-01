@@ -162,58 +162,125 @@
     });
   }
 
-  /* ───── 수업 방식 보드: 메모를 끌어 옮기고, 아래 칸에 담으면 문의 초안이 만들어진다 ───── */
+  /* ───── 문의함: 수업 방식(CLASS 메모)과 과정(PROGRAMS)을 담아 CONTACT에서 확정한다 ───── */
   const board = document.getElementById('board');
   const tray = document.getElementById('tray');
-  if (board && tray) {
+  const cart = document.getElementById('cart');
+  const basketEl = document.getElementById('basket');
+  if (board && tray && cart && basketEl) {
     const notes = [...board.querySelectorAll('.note')];
-    const listEl = tray.querySelector('.tray__list');
-    const actions = tray.querySelector('.tray__actions');
-    const countEl = tray.querySelector('.tray__count');
-    const sendEl = document.getElementById('traySend');
-    const copyEl = document.getElementById('trayCopy');
+    const addBtns = [...document.querySelectorAll('.acc__add')];
+    const KINDS = [['program', '과정', '관심 있는 과정'], ['method', '수업 방식', '관심 있는 수업 방식']];
+    const items = [
+      ...addBtns.map(el => ({ kind: 'program', title: el.dataset.program, el })),
+      ...notes.map(el => ({ kind: 'method', title: el.querySelector('h3').textContent.trim(), el })),
+    ];
+    const itemOf = el => items.find(it => it.el === el);
     const picked = [];                                  // 담은 순서대로
-    const title = n => n.querySelector('h3').textContent.trim();
+    const of = kind => picked.filter(it => it.kind === kind);
+
+    const trayList = tray.querySelector('.tray__list');
+    const trayActions = tray.querySelector('.tray__actions');
+    const trayCount = tray.querySelector('.tray__count');
+    const cartBtn = document.getElementById('cartBtn');
+    const cartPanel = document.getElementById('cartPanel');
+    const cartCount = cart.querySelector('.cart__count');
+    const sendEl = document.getElementById('basketSend');
+    const copyEl = document.getElementById('basketCopy');
 
     function draft() {
-      return ['안녕하세요, 강의 문의드립니다.', '', '관심 있는 수업 방식',
-        ...picked.map(n => '- ' + title(n)), '', '대상 인원: ', '희망 일정: ', '다루고 싶은 주제: '].join('\n');
+      const lines = ['안녕하세요, 강의 문의드립니다.', ''];
+      KINDS.forEach(([kind, , heading]) => {
+        const list = of(kind);
+        if (list.length) lines.push(heading, ...list.map(it => '- ' + it.title), '');
+      });
+      return lines.concat('대상 인원: ', '희망 일정: ', '다루고 싶은 주제: ').join('\n');
+    }
+    function chip(it) {
+      const li = document.createElement('li');
+      li.className = 'pick';
+      li.append(it.title);
+      const x = document.createElement('button');
+      x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', it.title + ' 빼기');
+      x.addEventListener('click', e => { e.stopPropagation(); toggle(it, false); });
+      li.append(x);
+      return li;
+    }
+    function fillGroups(box) {
+      box.textContent = '';
+      KINDS.forEach(([kind, label]) => {
+        const list = of(kind);
+        if (!list.length) return;
+        const g = document.createElement('div'); g.className = 'bk__group';
+        const l = document.createElement('span'); l.className = 'bk__label'; l.textContent = label;
+        const ul = document.createElement('ul'); ul.className = 'picks';
+        list.forEach(it => ul.append(chip(it)));
+        g.append(l, ul); box.append(g);
+      });
+    }
+    function setCart(open) {
+      cartPanel.hidden = !open;
+      cartBtn.setAttribute('aria-expanded', open);
     }
     function render() {
-      listEl.textContent = '';
-      picked.forEach(n => {
-        const li = document.createElement('li');
-        li.append(title(n));
-        const x = document.createElement('button');
-        x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', title(n) + ' 빼기');
-        x.addEventListener('click', () => toggle(n, false));
-        li.append(x); listEl.append(li);
+      items.forEach(it => {
+        const on = picked.includes(it);
+        it.el.setAttribute('aria-pressed', on);
+        if (it.kind === 'method') it.el.classList.toggle('is-picked', on);
+        else { it.el.classList.toggle('is-on', on); it.el.textContent = on ? '담김 ✓' : '이 과정 담기'; }
       });
-      notes.forEach(n => { const on = picked.includes(n); n.classList.toggle('is-picked', on); n.setAttribute('aria-pressed', on); });
-      tray.classList.toggle('has-items', picked.length > 0);
-      actions.hidden = !picked.length;
-      countEl.textContent = picked.length ? picked.length + '개 담김' : '';
-      sendEl.href = 'mailto:jeong08203@gmail.com?subject=' + encodeURIComponent('[강의 문의] 수업 방식 관련') + '&body=' + encodeURIComponent(draft());
+      const methods = of('method');
+      trayList.textContent = '';
+      methods.forEach(it => trayList.append(chip(it)));
+      tray.classList.toggle('has-items', methods.length > 0);
+      trayActions.hidden = !methods.length;
+      trayCount.textContent = methods.length ? methods.length + '개 담김' : '';
+
+      const n = picked.length;
+      cart.hidden = !n;
+      if (!n) setCart(false);
+      cartCount.textContent = n;
+      fillGroups(cart.querySelector('.cart__groups'));
+
+      basketEl.hidden = !n;
+      fillGroups(basketEl.querySelector('.basket__groups'));
+      sendEl.href = 'mailto:jeong08203@gmail.com?subject=' + encodeURIComponent('[강의 문의]') + '&body=' + encodeURIComponent(draft());
       copyEl.textContent = '문의 내용 복사';
     }
-    function toggle(n, on) {
-      const i = picked.indexOf(n);
+    function toggle(it, on) {
+      const i = picked.indexOf(it);
       if (on === undefined) on = i < 0;
-      if (on && i < 0) picked.push(n); else if (!on && i >= 0) picked.splice(i, 1);
+      if (on && i < 0) {
+        picked.push(it);
+        cartBtn.classList.remove('is-bump'); void cartBtn.offsetWidth; cartBtn.classList.add('is-bump');
+      } else if (!on && i >= 0) picked.splice(i, 1);
       render();
     }
+
     copyEl.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(draft()); copyEl.textContent = '복사했습니다'; }
       catch { copyEl.textContent = '복사하지 못했습니다'; }
     });
+    addBtns.forEach(b => b.addEventListener('click', () => toggle(itemOf(b))));
+    cartBtn.addEventListener('click', () => setCart(cartPanel.hidden));
+    document.getElementById('trayOpen').addEventListener('click', e => { e.stopPropagation(); setCart(true); });
+    cart.querySelector('.cart__go').addEventListener('click', () => setCart(false));
+    document.addEventListener('click', e => { if (!cartPanel.hidden && !cart.contains(e.target)) setCart(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setCart(false); });
+    // CONTACT에 들어오면 같은 내용이 화면에 있으므로 떠 있는 문의함은 숨긴다
+    const contactEl = document.getElementById('contact');
+    if (contactEl) new IntersectionObserver(es => {
+      cart.classList.toggle('is-away', es[0].isIntersecting);
+      if (es[0].isIntersecting) setCart(false);
+    }, { rootMargin: '0px 0px -30% 0px' }).observe(contactEl);
 
     notes.forEach(n => {
-      n.tabIndex = 0; n.setAttribute('role', 'button'); n.setAttribute('aria-pressed', 'false');
-      n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(n); } });
+      n.tabIndex = 0; n.setAttribute('role', 'button');
+      n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(itemOf(n)); } });
     });
 
     if (!finePointer) {
-      notes.forEach(n => n.addEventListener('click', () => toggle(n)));   // 터치: 눌러서 담기
+      notes.forEach(n => n.addEventListener('click', () => toggle(itemOf(n))));   // 터치: 눌러서 담기
     } else {
       board.classList.add('is-live');
       tray.querySelector('.tray__guide').textContent = '관심 있는 수업 방식을 여기로 끌어다 놓으세요. 메모를 눌러도 담깁니다.';
@@ -247,8 +314,8 @@
             note.removeEventListener('pointerup', onUp);
             note.removeEventListener('pointercancel', onUp);
             if (ev.type !== 'pointerup') return;
-            if (!moved) toggle(note);                              // 그냥 누르면 담기/빼기
-            else if (overTray(ev)) { tx = ty = 0; setPos(); toggle(note, true); }   // 칸에 놓으면 담고 제자리로
+            if (!moved) toggle(itemOf(note));                                       // 그냥 누르면 담기/빼기
+            else if (overTray(ev)) { tx = ty = 0; setPos(); toggle(itemOf(note), true); }   // 칸에 놓으면 담고 제자리로
           };
           note.addEventListener('pointermove', onMove);
           note.addEventListener('pointerup', onUp);

@@ -222,17 +222,17 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 .tray.is-over{background:#C3CAFF;transform:scale(1.01)}
 .tray__empty{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--accent)}
 .tray.has-items .tray__empty{display:none}
-.tray__list{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
-.tray__list li{
-  display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;
+.tray__list,.picks{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.pick{
+  display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;text-align:left;
   padding:6px 6px 6px 14px;border-radius:999px;background:var(--accent);color:#fff;
   animation:tray-in .3s cubic-bezier(.22,1,.36,1);
 }
-.tray__list button{
-  width:22px;height:22px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;
+.pick button{
+  flex:none;width:22px;height:22px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;
   font-size:14px;line-height:1;cursor:pointer;
 }
-.tray__list button:hover{background:rgba(255,255,255,.4)}
+.pick button:hover{background:rgba(255,255,255,.4)}
 @keyframes tray-in{from{opacity:0;transform:translateY(8px) scale(.94)}}
 .tray__actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-left:auto}
 .tray__actions[hidden]{display:none}
@@ -244,6 +244,39 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 }
 .tray__btn:hover{border-color:var(--ink);transform:translateY(-2px)}
 .tray__btn--primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* 담은 내용 묶음(문의함·CONTACT 공통) */
+.bk__group + .bk__group{margin-top:14px}
+.bk__label{display:block;font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px}
+
+/* 따라다니는 문의함 */
+.cart{position:fixed;right:clamp(16px,3vw,32px);bottom:clamp(16px,3vw,32px);z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px;transition:opacity .3s,transform .3s}
+.cart[hidden],.cart__panel[hidden],.basket[hidden]{display:none}
+.cart.is-away{opacity:0;transform:translateY(12px);pointer-events:none}
+.cart__btn{
+  font:inherit;font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:10px;cursor:pointer;
+  padding:12px 14px 12px 20px;border-radius:999px;border:0;background:var(--ink);color:#fff;
+  box-shadow:0 12px 30px rgba(20,20,15,.28);transition:transform .25s;
+}
+.cart__btn:hover{transform:translateY(-2px)}
+.cart__btn.is-bump{animation:cart-bump .4s cubic-bezier(.22,1,.36,1)}
+@keyframes cart-bump{40%{transform:scale(1.12)}}
+.cart__count{min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:var(--accent);display:grid;place-items:center;font-family:var(--font-en);font-size:13px}
+.cart__panel{
+  width:min(340px,calc(100vw - 32px));max-height:min(60vh,460px);overflow:auto;
+  background:#fff;border-radius:var(--radius);padding:20px;box-shadow:0 20px 50px rgba(20,20,15,.24);
+  animation:tray-in .3s cubic-bezier(.22,1,.36,1);
+}
+.cart__title{font-weight:700;font-size:16px;margin-bottom:14px}
+.cart__go{display:block;text-align:center;margin-top:18px}
+
+/* CONTACT의 담은 내용 */
+.basket{
+  max-width:640px;margin:0 auto clamp(28px,5vh,44px);padding:clamp(18px,3vw,28px);
+  border-radius:var(--radius);background:#DDE1FF;text-align:left;
+}
+.basket__title{font-weight:700;font-size:16px;margin-bottom:14px}
+.basket__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 
 /* ═══════════ PROGRAMS ═══════════ */
 /* 눌러서 펼치는 목록 — 한 번에 하나만 열린다 */
@@ -269,6 +302,14 @@ section{padding:clamp(70px,12vh,140px) var(--pad)}
 .acc__panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.22,1,.36,1)}
 .acc__item.is-open .acc__panel{grid-template-rows:1fr}
 .acc__inner{overflow:hidden;min-height:0}
+.acc__add{
+  font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;
+  margin:-8px 0 28px clamp(27px,4vw,45px);padding:9px 18px;border-radius:999px;
+  border:1px solid var(--accent);background:transparent;color:var(--accent);
+  transition:background .2s,color .2s,transform .2s;
+}
+.acc__add:hover{transform:translateY(-2px)}
+.acc__add.is-on{background:var(--accent);color:#fff}
 .acc__inner p{font-size:14.5px;color:#4c4c44;max-width:640px;padding-left:clamp(27px,4vw,45px)}
 .acc__inner ul{
   list-style:none;display:flex;flex-wrap:wrap;gap:10px;

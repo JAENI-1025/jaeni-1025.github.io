@@ -6,7 +6,7 @@
 <title>정재윤 — 기업 AX 교육 강사</title>
 <meta name="description" content="기업 AX 교육 강사 정재윤. 처음 접하는 사람의 눈높이에서 AI Agent와 업무 자동화를 가르칩니다. 수강생 만족도 4.76/5.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%232F45FF'/></svg>">
-<link rel="stylesheet" href="css/style.css?v=13">
+<link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
 
@@ -106,8 +106,7 @@
         <ul class="tray__list" aria-label="담은 수업 방식"></ul>
         <div class="tray__actions" hidden>
           <span class="tray__count" aria-live="polite"></span>
-          <a class="tray__btn tray__btn--primary" id="traySend" href="mailto:jeong08203@gmail.com" data-hover>이 내용으로 문의하기</a>
-          <button class="tray__btn" id="trayCopy" type="button" data-hover>문의 내용 복사</button>
+          <button class="tray__btn tray__btn--primary" id="trayOpen" type="button" data-hover>문의함 보기</button>
         </div>
       </div>
     </div>
@@ -260,6 +259,7 @@
             <li>상황에 맞는 에이전트 구성 (싱글·멀티)</li>
             <li>결과물 발표와 피드백</li>
           </ul>
+          <button class="acc__add" type="button" data-program="AI Agent 실무 과정" aria-pressed="false" data-hover>이 과정 담기</button>
         </div></div>
       </div>
       <div class="acc__item">
@@ -277,6 +277,7 @@
             <li>웹페이지 구현</li>
             <li>인터랙션 적용과 최종 점검</li>
           </ul>
+          <button class="acc__add" type="button" data-program="직무 맞춤형 AI 활용 과정" aria-pressed="false" data-hover>이 과정 담기</button>
         </div></div>
       </div>
       <div class="acc__item">
@@ -294,6 +295,7 @@
             <li>반복 업무 자동화 기초</li>
             <li>내 업무 적용 실습</li>
           </ul>
+          <button class="acc__add" type="button" data-program="생성형 AI 입문 과정" aria-pressed="false" data-hover>이 과정 담기</button>
         </div></div>
       </div>
     </div>
@@ -390,6 +392,15 @@
   <section class="contact" id="contact">
     <h2 class="contact__title reveal">함께 만들어볼까요<span class="contact__period">?</span></h2>
     <p class="contact__lead reveal">대상 인원, 희망 일정, 다루고 싶은 주제를 알려주시면 영업일 기준 2일 이내에 연락드립니다.</p>
+    <!-- 담은 내용 요약: 하나라도 담았을 때만 보인다 -->
+    <div class="basket" id="basket" hidden>
+      <p class="basket__title">담은 내용</p>
+      <div class="basket__groups"></div>
+      <div class="basket__actions">
+        <a class="tray__btn tray__btn--primary" id="basketSend" href="mailto:jeong08203@gmail.com" data-hover>이 내용으로 문의하기</a>
+        <button class="tray__btn" id="basketCopy" type="button" data-hover>문의 내용 복사</button>
+      </div>
+    </div>
     <div class="contact__links">
       <button class="contact__email" data-hover type="button"
               data-copy="jeong08203@gmail.com" data-fallback="mailto:jeong08203@gmail.com">
@@ -453,7 +464,16 @@
   <a class="modal__link" href="https://coursera.org/verify/9OM1JH6PCDNG" target="_blank" rel="noopener">수료 여부 확인하기</a></p>
 </template>
 
-<script src="js/main.js?v=13"></script>
-<script src="js/scenes.js?v=13"></script>
+<!-- 따라다니는 문의함 -->
+<div class="cart" id="cart" hidden>
+  <div class="cart__panel" id="cartPanel" hidden>
+    <p class="cart__title">문의함</p>
+    <div class="cart__groups"></div>
+    <a class="tray__btn tray__btn--primary cart__go" href="#contact" data-hover>문의 확정하러 가기</a>
+  </div>
+  <button class="cart__btn" id="cartBtn" type="button" aria-expanded="false" aria-controls="cartPanel" data-hover>문의함 <span class="cart__count">0</span></button>
+</div>
+<script src="js/main.js?v=14"></script>
+<script src="js/scenes.js?v=14"></script>
 </body>
 </html>
