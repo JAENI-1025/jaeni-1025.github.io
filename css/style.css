@@ -122,8 +122,8 @@ em{font-style:normal;color:var(--accent)}
 .btn--primary:hover{background:var(--ink);border-color:var(--ink);color:#fff}
 .hero .stats{
   margin-top:clamp(32px,6vh,60px);margin-bottom:0;padding:24px 0 0;
-  border-bottom:none;border-top:1px solid var(--line);max-width:820px;
-  grid-template-columns:repeat(3,1fr);
+  border-bottom:none;border-top:1px solid var(--line);max-width:560px;
+  grid-template-columns:repeat(2,1fr);
 }
 .hero__hint{
   margin-top:20px;font-size:12px;color:var(--gray);
